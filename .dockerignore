@@ -1,0 +1,10 @@
+node_modules
+.next
+.open-next
+.wrangler
+.cloud-attachments
+.git
+.env
+.env.*
+!.env.example
+*.tsbuildinfo

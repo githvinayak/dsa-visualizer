@@ -1,0 +1,190 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --paper: 245 240 232;
+    --card: 255 253 247;
+    --ink: 23 23 23;
+    --ink-soft: 76 71 63;
+    --ink-faint: 122 114 101;
+    --yellow: 224 205 160;
+    --orange: 240 140 110;
+    --blue: 49 85 231;
+    --mint: 167 232 193;
+    --pink: 245 167 189;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --paper: 24 24 27;
+    --card: 39 39 42;
+    --ink: 244 244 245;
+    --ink-soft: 161 161 170;
+    --ink-faint: 113 113 122;
+    --yellow: 190 165 100;
+    --orange: 220 130 90;
+    --blue: 96 165 250;
+    --mint: 74 222 128;
+    --pink: 244 114 182;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: rgb(var(--ink)) transparent;
+  }
+
+  body {
+    background-color: rgb(var(--paper));
+    color: rgb(var(--ink));
+    font-feature-settings: 'ss01' on;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: #f9e547;
+    color: #171717;
+  }
+
+  :focus-visible {
+    outline: 3px solid #3155e7;
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  /* Thick neo-brutalist scrollbars for scrollable panels. */
+  * {
+    scrollbar-width: thin;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--paper));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--ink));
+    border: 2px solid rgb(var(--paper));
+  }
+}
+
+@layer components {
+  .brutal-border {
+    border: 3px solid rgb(var(--ink));
+  }
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 border-[3px] border-ink bg-card font-display font-bold text-ink shadow-brutal transition-[transform,box-shadow,background-color] duration-100;
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 0 #171717;
+  }
+  .btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 0 #171717;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+    box-shadow: 2px 2px 0 0 #171717;
+  }
+
+  .btn-primary {
+    @apply bg-yellow;
+  }
+  .btn-dark {
+    @apply bg-ink text-paper;
+  }
+  .btn-blue {
+    @apply bg-blue text-white;
+  }
+  .btn-quiet {
+    @apply bg-card;
+  }
+
+  .panel {
+    @apply border-[3px] border-ink bg-card;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 border-2 border-ink bg-card px-2 py-0.5 font-mono text-2xs font-bold uppercase tracking-wide;
+  }
+
+  .field {
+    @apply w-full border-[3px] border-ink bg-card px-3 py-2 font-mono text-sm text-ink shadow-brutal-xs outline-none placeholder:text-ink-faint focus-visible:shadow-brutal;
+  }
+
+  .label-mono {
+    @apply font-mono text-2xs font-bold uppercase tracking-[0.14em] text-ink-faint;
+  }
+
+  .link-underline {
+    @apply underline decoration-2 underline-offset-4 hover:decoration-yellow;
+  }
+}
+
+.dotted-grid {
+  background-image: radial-gradient(rgb(var(--ink)) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: -1px -1px;
+  background-color: rgb(var(--paper) / 0.42);
+}
+
+.monaco-active-line {
+  background: rgb(var(--yellow) / 0.55) !important;
+  border-left: 3px solid rgb(var(--ink));
+}
+
+.monaco-active-glyph::after {
+  content: '▶';
+  color: rgb(var(--ink));
+  font-size: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.monaco-debug-line {
+  background: rgba(49, 85, 231, 0.14) !important;
+  border-left: 3px solid #3155e7;
+}
+
+.monaco-debug-glyph::after {
+  content: '▶';
+  color: #3155e7;
+  font-size: 10px;
+}
+
+.monaco-breakpoint::after {
+  content: '●';
+  color: #ff7548;
+  font-size: 12px;
+  line-height: 19px;
+}
