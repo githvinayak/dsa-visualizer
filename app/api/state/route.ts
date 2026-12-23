@@ -11,7 +11,8 @@ export async function GET() {
     const id = session?.user?.id;
     if (!id) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
     const db = (await getMongoClient()).db(process.env.MONGODB_DATABASE ?? 'dsa_code');
-    const document = await db.collection('learner_state').findOne<{ state: unknown }>({ _id: id });
+    const collection = db.collection<{ _id: string; state: unknown; updatedAt?: Date }>('learner_state');
+    const document = await collection.findOne({ _id: id });
     return NextResponse.json({ state: document?.state ?? null });
   } catch (error) {
     console.error('Unable to load learner state:', error);
@@ -27,7 +28,7 @@ export async function PUT(request: Request) {
     if (!id) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
     const state = sanitizeState(body.state);
     const db = (await getMongoClient()).db(process.env.MONGODB_DATABASE ?? 'dsa_code');
-    await db.collection('learner_state').updateOne(
+    await db.collection<{ _id: string; state: unknown; updatedAt?: Date }>('learner_state').updateOne(
       { _id: id },
       { $set: { state, updatedAt: new Date() } },
       { upsert: true },
