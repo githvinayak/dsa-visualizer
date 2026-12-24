@@ -10,6 +10,7 @@ import { buildReference } from '@/lib/trace/reference';
 import { configureMonaco } from '@/lib/editor/monaco-setup';
 import { useProgress } from '@/lib/progress/progress-context';
 import type { RunResponse } from '@/lib/execution/contracts';
+import { Icon } from '@/components/ui/icon';
 
 const Editor = dynamic(() => import('@monaco-editor/react').then((mod) => mod.default), {
   ssr: false,
@@ -245,16 +246,18 @@ export function CodePanel({
           {tab === 'code' ? `${LANGUAGE_LABELS[language]} · your solution` : `${LANGUAGE_LABELS[language]} · optimal solution`}
         </span>
         <div className="flex items-center gap-1.5">
-          <button type="button" onClick={copy} className="border-2 border-ink bg-card px-1.5 py-0.5 font-mono text-[10px] hover:bg-yellow">
-            {copied ? 'Copied ✓' : 'Copy'}
+          <button type="button" onClick={copy} aria-label={copied ? 'Copied' : 'Copy code'} title={copied ? 'Copied' : 'Copy code'} className="border-2 border-ink bg-card p-1 hover:bg-yellow">
+            <Icon name={copied ? 'check' : 'copy'} />
           </button>
           {tab === 'code' ? (
             <button
               type="button"
               onClick={onResetCode}
-              className="border-2 border-ink bg-card px-1.5 py-0.5 font-mono text-[10px] hover:bg-yellow"
+              aria-label="Reset code"
+              title="Reset code"
+              className="border-2 border-ink bg-card p-1 hover:bg-yellow"
             >
-              Reset
+              <Icon name="reset" />
             </button>
           ) : null}
         </div>
@@ -331,7 +334,7 @@ export function CodePanel({
           title={problem.runtime.tests.length === 0 ? 'No test cases are configured for this imported question.' : undefined}
           className="btn btn-primary min-h-[46px] flex-1 text-sm"
         >
-          {running ? 'Running…' : '▶ Run tests'}
+          <Icon name="play" />{running ? 'Running…' : 'Run tests'}
         </button>
         <button
           type="button"
@@ -344,7 +347,7 @@ export function CodePanel({
           }
           className="btn btn-blue min-h-[46px] px-3 text-sm"
         >
-          {debugging ? 'Debugging…' : '❙❙ Debug'}
+          <Icon name="bug" />{debugging ? 'Debugging…' : 'Debug'}
         </button>
         {language === 'java' && !javaAvailable ? (
           <p className="w-full border-2 border-ink bg-yellow/60 px-2 py-1 font-mono text-[10px] leading-snug">

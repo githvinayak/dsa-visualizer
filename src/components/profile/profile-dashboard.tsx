@@ -6,6 +6,7 @@ import { signOut, useSession } from 'next-auth/react';
 import { ProfileAvatar } from '@/components/profile/profile-avatar';
 import { useProgress } from '@/lib/progress/progress-context';
 import { problems, getCatalogStats } from '@/lib/problems/registry';
+import { Icon } from '@/components/ui/icon';
 
 export function ProfileDashboard() {
   const { data: session } = useSession();
@@ -37,8 +38,8 @@ export function ProfileDashboard() {
           <h1 className="break-words font-display text-3xl font-bold">{session?.user?.name ?? 'Google user'}</h1>
           <p className="break-all font-mono text-xs text-ink-soft">{session?.user?.email}</p>
         </div>
-        <button type="button" onClick={() => void signOut({ redirectTo: '/' })} className="btn min-h-[40px] px-3 text-xs hover:bg-pink">
-          Sign out
+        <button type="button" onClick={() => void signOut({ redirectTo: '/' })} className="btn min-h-[40px] px-3 text-xs hover:bg-pink" aria-label="Sign out" title="Sign out">
+          <Icon name="logout" />
         </button>
       </header>
 
@@ -78,7 +79,7 @@ export function ProfileDashboard() {
       <section className="border-[3px] border-ink bg-card p-4">
         <div className="mb-2 flex items-center justify-between gap-2 border-b-[3px] border-ink pb-1.5">
           <h2 className="font-display text-xl font-bold">Recent questions</h2>
-          <Link href="/progress" className="font-mono text-[10px] underline">Full progress</Link>
+          <Link href="/profile/progress" className="font-mono text-[10px] underline">Full progress</Link>
         </div>
         {ready && recentProblems.length ? (
           <ul className="divide-y-2 divide-ink/15">

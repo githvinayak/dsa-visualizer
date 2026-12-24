@@ -1,5 +1,7 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
+
 import type { DebugSession } from '@/lib/debug/types';
 import type { Language, Problem } from '@/lib/problems/types';
 import { ExecutionView } from '@/components/visualizers/execution-view';
@@ -178,38 +180,42 @@ export function ExecutionPanel({
                     className="btn btn-primary min-h-[44px] px-4 text-sm"
                     aria-pressed={playing}
                   >
-                    {playing ? '❙❙ Pause' : '▶ Play'}
+                    <Icon name={playing ? 'pause' : 'play'} />{playing ? 'Pause' : 'Play'}
                   </button>
                   <button
                     type="button"
                     onClick={() => onIndex(Math.max(0, index - 1))}
                     disabled={atStart}
                     className="btn btn-quiet min-h-[44px] px-3 text-sm"
+                    aria-label="Previous step" title="Previous step"
                   >
-                    ‹ Previous Step
+                    <Icon name="previous" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onIndex(Math.min(steps.length - 1, index + 1))}
                     disabled={atEnd}
                     className="btn btn-quiet min-h-[44px] px-3 text-sm"
+                    aria-label="Next step" title="Next step"
                   >
-                    Next Step ›
+                    <Icon name="next" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onIndex(0)}
                     disabled={atStart && !playing}
                     className="btn btn-quiet min-h-[44px] px-3 text-sm"
+                    aria-label="Restart" title="Restart"
                   >
-                    ↺ Restart
+                    <Icon name="reset" />
                   </button>
                   <button
                     type="button"
                     onClick={onStop}
                     className="btn btn-quiet min-h-[44px] px-3 text-sm"
+                    aria-label="Stop" title="Stop"
                   >
-                    Stop
+                    <Icon name="stop" />
                   </button>
                   <div className="ml-auto flex items-center gap-1" role="group" aria-label="Playback speed">
                     {SPEEDS.map((value) => (

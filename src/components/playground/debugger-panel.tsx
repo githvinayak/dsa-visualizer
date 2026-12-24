@@ -1,5 +1,7 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
+
 import { useMemo, useState } from 'react';
 import type { DebugSession, DebugStep, DebugVariable } from '@/lib/debug/types';
 import type { Language } from '@/lib/problems/types';
@@ -291,7 +293,7 @@ export function DebuggerPanel({
                 className="btn btn-primary min-h-[44px] px-4 text-sm"
                 aria-pressed={playing}
               >
-                {playing ? '❙❙ Pause' : '▶ Play'}
+                <Icon name={playing ? 'pause' : 'play'} />{playing ? 'Pause' : 'Play'}
               </button>
               <button
                 type="button"
@@ -299,8 +301,9 @@ export function DebuggerPanel({
                 disabled={atStart}
                 className="btn btn-quiet min-h-[44px] px-3 text-sm"
                 title="Go back to the previous recorded step"
+                aria-label="Previous step"
               >
-                ‹ Previous Step
+                <Icon name="previous" />
               </button>
               <button
                 type="button"
@@ -308,16 +311,18 @@ export function DebuggerPanel({
                 disabled={atEnd}
                 className="btn btn-quiet min-h-[44px] px-3 text-sm"
                 title="Go to the next step"
+                aria-label="Next step"
               >
-                Next Step ›
+                <Icon name="next" />
               </button>
               <button
                 type="button"
                 onClick={() => jump(0)}
                 className="btn btn-quiet min-h-[44px] px-3 text-xs"
                 title="Start again from the first recorded step"
+                aria-label="Restart"
               >
-                ↺ Restart
+                <Icon name="reset" />
               </button>
               <div className="ml-auto flex items-center gap-1" role="group" aria-label="Playback speed">
                 {SPEEDS.map((value) => (

@@ -1,5 +1,7 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
+
 import { useMemo } from 'react';
 import type { Problem } from '@/lib/problems/types';
 import type { TraceStep } from '@/lib/trace/types';
@@ -96,11 +98,11 @@ export function VisualizationPanel({
                 aria-invalid={Boolean(inputError)}
                 aria-describedby={inputError ? 'input-error' : undefined}
               />
-              <button type="button" onClick={onRandom} className="btn btn-quiet min-h-[38px] px-2.5 text-xs">
-                Random
+              <button type="button" onClick={onRandom} aria-label="Random input" title="Random input" className="btn btn-quiet min-h-[38px] px-2.5 text-xs">
+                <Icon name="shuffle" />
               </button>
-              <button type="button" onClick={onResetInput} className="btn btn-quiet min-h-[38px] px-2.5 text-xs">
-                Default
+              <button type="button" onClick={onResetInput} aria-label="Restore default input" title="Restore default input" className="btn btn-quiet min-h-[38px] px-2.5 text-xs">
+                <Icon name="reset" />
               </button>
             </div>
             {inputError ? (
@@ -178,8 +180,9 @@ export function VisualizationPanel({
                   onClick={onReset}
                   className="btn btn-quiet min-h-[44px] px-3 text-xs"
                   aria-label="Reset to first step"
+                  title="Reset to first step"
                 >
-                  ↺ Reset
+                  <Icon name="reset" />
                 </button>
                 <button
                   type="button"
@@ -187,8 +190,9 @@ export function VisualizationPanel({
                   disabled={atStart}
                   className="btn btn-quiet min-h-[44px] px-3 text-xs"
                   aria-label="Step backward"
+                  title="Step backward"
                 >
-                  ‹ Back
+                  <Icon name="previous" />
                 </button>
                 <button
                   type="button"
@@ -197,7 +201,8 @@ export function VisualizationPanel({
                   className="btn btn-primary min-h-[48px] flex-1 px-4 text-sm sm:flex-none sm:min-w-[128px]"
                   aria-pressed={playing}
                 >
-                  {playing ? '❙❙ Pause' : atEnd && steps.length > 0 ? '↺ Run again' : '▶ Run'}
+                  <Icon name={playing ? 'pause' : atEnd && steps.length > 0 ? 'reset' : 'play'} />
+                  {playing ? 'Pause' : atEnd && steps.length > 0 ? 'Run again' : 'Run'}
                 </button>
                 <button
                   type="button"
@@ -205,8 +210,9 @@ export function VisualizationPanel({
                   disabled={atEnd}
                   className="btn btn-quiet min-h-[44px] px-3 text-xs"
                   aria-label="Step forward"
+                  title="Step forward"
                 >
-                  Next ›
+                  <Icon name="next" />
                 </button>
                 <div className="ml-auto flex items-center gap-1" role="group" aria-label="Playback speed">
                   <span className="label-mono mr-1 hidden sm:inline">Speed</span>

@@ -3,24 +3,18 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { useProgress } from '@/lib/progress/progress-context';
-import { getCatalogStats } from '@/lib/problems/registry';
 import { useSession } from 'next-auth/react';
 import { ProfileAvatar } from '@/components/profile/profile-avatar';
+import { Icon } from '@/components/ui/icon';
 
 const NAV = [
   { href: '/', label: 'Home' },
   { href: '/problems', label: 'Plan' },
   { href: '/guide', label: 'Study plan' },
-  { href: '/progress', label: 'Progress' },
-  { href: '/bookmarks', label: 'Saved' },
-  { href: '/settings', label: 'Settings' },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { state, ready, solvedCount } = useProgress();
-  const stats = getCatalogStats();
   const { data: session } = useSession();
   const [dark, setDark] = useState(false);
   useEffect(() => {
@@ -49,10 +43,6 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <span className="hidden font-mono text-2xs font-bold uppercase tracking-[0.18em] text-ink-faint lg:inline">
-          8-week pattern-wise DSA plan
-        </span>
-
         <nav aria-label="Main" className="order-3 w-full md:order-none md:w-auto md:flex-1">
           <ul className="flex flex-wrap items-center gap-1.5">
             {NAV.map((item) => {
@@ -72,11 +62,6 @@ export function SiteHeader() {
                     }`}
                   >
                     {item.label}
-                    {item.href === '/bookmarks' && state.bookmarks.length > 0 ? (
-                      <span className="ml-2 border-2 border-ink bg-pink px-1 font-mono text-2xs">
-                        {state.bookmarks.length}
-                      </span>
-                    ) : null}
                   </Link>
                 </li>
               );
@@ -91,23 +76,14 @@ export function SiteHeader() {
             aria-pressed={dark}
             className="border-[3px] border-ink bg-card px-2.5 py-1 font-mono text-[10px] font-bold hover:bg-yellow"
             title="Toggle dark theme"
+            aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
           >
-            {dark ? 'Light' : 'Dark'}
+            <Icon name={dark ? 'sun' : 'moon'} />
           </button>
-          <div className="hidden items-center gap-2 border-[3px] border-ink bg-card px-2.5 py-1 sm:flex">
-            <span className="label-mono">Solved</span>
-            <span className="font-mono text-sm font-bold">
-              {ready ? `${solvedCount}/${stats.total}` : `—/${stats.total}`}
-            </span>
-          </div>
-          <Link href="/problems" className="btn btn-dark hidden text-sm sm:inline-flex">
-            Open the plan
-            <span aria-hidden>→</span>
-          </Link>
           <Link
             href="/profile"
-            aria-current={pathname === '/profile' ? 'page' : undefined}
-            className={`flex items-center gap-2 border-[3px] border-ink px-2 py-1 font-mono text-[10px] font-bold hover:bg-yellow ${pathname === '/profile' ? 'bg-yellow' : 'bg-card'}`}
+            aria-current={pathname === '/profile' || pathname.startsWith('/profile/') ? 'page' : undefined}
+            className={`flex items-center gap-2 border-[3px] border-ink px-2 py-1 font-mono text-[10px] font-bold hover:bg-yellow ${pathname === '/profile' || pathname.startsWith('/profile/') ? 'bg-yellow' : 'bg-card'}`}
             title={session?.user?.email ?? 'Your profile'}
           >
             <ProfileAvatar name={session?.user?.name ?? session?.user?.email} image={session?.user?.image} />

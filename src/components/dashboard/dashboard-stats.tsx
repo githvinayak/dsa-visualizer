@@ -27,7 +27,7 @@ export function DashboardStats() {
             ? `${attemptedCount} in progress · ${solvedCount} solved · ${curriculum.length} patterns · ${problems.length} questions`
             : 'Loading your progress…'}
         </p>
-        <Link href="/progress" className="shrink-0 border-2 border-ink bg-card px-2 py-1 font-mono text-[10px] font-bold text-ink hover:bg-yellow">
+        <Link href="/profile/progress" className="shrink-0 border-2 border-ink bg-card px-2 py-1 font-mono text-[10px] font-bold text-ink hover:bg-yellow">
           Progress →
         </Link>
       </div>

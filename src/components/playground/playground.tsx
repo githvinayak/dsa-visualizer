@@ -75,9 +75,15 @@ export function Playground({ slug }: { slug: string }) {
   const [debug, setDebug] = useState<DebugSession | null>(null);
   const [debugIndex, setDebugIndex] = useState(0);
   const [debugPlaying, setDebugPlaying] = useState(false);
-  const [debugSpeed, setDebugSpeed] = useState(1);
+  const [debugSpeed, setDebugSpeed] = useState(state.settings.defaultSpeed);
   const [debugging, setDebugging] = useState(false);
   const [breakpoints, setBreakpoints] = useState<number[]>([]);
+
+  useEffect(() => {
+    if (!ready) return;
+    setSpeed(state.settings.defaultSpeed);
+    setDebugSpeed(state.settings.defaultSpeed);
+  }, [ready, state.settings.defaultSpeed]);
 
   const defaultCodeFor = useCallback(
     (lang: Language) => (problem ? buildReference(problem.code[lang]).source : ''),
