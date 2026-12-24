@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useProgress } from '@/lib/progress/progress-context';
 import { getCatalogStats } from '@/lib/problems/registry';
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
+import { ProfileAvatar } from '@/components/profile/profile-avatar';
 
 const NAV = [
   { href: '/', label: 'Home' },
@@ -103,14 +104,15 @@ export function SiteHeader() {
             Open the plan
             <span aria-hidden>→</span>
           </Link>
-          <button
-            type="button"
-            onClick={() => void signOut({ redirectTo: '/' })}
-            className="border-[3px] border-ink bg-card px-2.5 py-1 font-mono text-[10px] font-bold hover:bg-pink"
-            title={`Signed in as ${session?.user?.email ?? 'Google user'}`}
+          <Link
+            href="/profile"
+            aria-current={pathname === '/profile' ? 'page' : undefined}
+            className={`flex items-center gap-2 border-[3px] border-ink px-2 py-1 font-mono text-[10px] font-bold hover:bg-yellow ${pathname === '/profile' ? 'bg-yellow' : 'bg-card'}`}
+            title={session?.user?.email ?? 'Your profile'}
           >
-            Sign out
-          </button>
+            <ProfileAvatar name={session?.user?.name ?? session?.user?.email} image={session?.user?.image} />
+            <span className="max-w-[140px] truncate">{session?.user?.name ?? session?.user?.email ?? 'Profile'}</span>
+          </Link>
         </div>
       </div>
     </header>
