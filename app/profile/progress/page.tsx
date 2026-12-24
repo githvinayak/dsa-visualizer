@@ -1,0 +1,5 @@
+import type { Metadata } from 'next';
+import { ProgressDashboard } from '@/components/progress/progress-dashboard';
+
+export const metadata: Metadata = { title: 'Progress' };
+export default function ProfileProgressPage() { return <ProgressDashboard />; }

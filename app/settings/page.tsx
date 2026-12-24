@@ -1,11 +1,2 @@
-import type { Metadata } from 'next';
-import { SettingsPanel } from '@/components/settings/settings-panel';
-
-export const metadata: Metadata = {
-  title: 'Settings',
-  description: 'Editor, data and execution settings for DSA Lab.',
-};
-
-export default function SettingsPage() {
-  return <SettingsPanel />;
-}
+import { redirect } from 'next/navigation';
+export default function SettingsPage() { redirect('/profile/settings'); }
