@@ -1,6 +1,6 @@
 services:
   app:
-    image: dsa-code
+    image: dsa-code:latest
     container_name: dsa-code
     build:
       context: .
@@ -21,7 +21,6 @@ services:
     restart: unless-stopped
     networks:
       - proxy-network
-
 
   mongo:
     image: mongo:8
