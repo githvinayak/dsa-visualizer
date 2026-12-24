@@ -261,7 +261,7 @@ export function ProgressDashboard() {
       <section className="border-[3px] border-ink bg-card">
         <div className="flex items-center justify-between border-b-[3px] border-ink px-3 py-2">
           <h2 className="font-display text-lg font-bold">Recent activity</h2>
-          <Link href="/bookmarks" className="font-mono text-[10px] underline">
+          <Link href="/profile/saved" className="font-mono text-[10px] underline">
             Saved questions
           </Link>
         </div>
@@ -300,7 +300,7 @@ export function ProgressDashboard() {
         <Link href="/problems" className="btn btn-primary min-h-[44px] px-4 text-sm">
           Continue the plan →
         </Link>
-        <Link href="/settings" className="btn min-h-[44px] px-4 text-sm">
+        <Link href="/profile/settings" className="btn min-h-[44px] px-4 text-sm">
           Export or reset data
         </Link>
       </div>

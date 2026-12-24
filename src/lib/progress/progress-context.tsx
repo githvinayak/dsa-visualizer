@@ -42,6 +42,8 @@ interface ProgressContextValue {
   isMasteryChecked: (patternId: string, skillId: string) => boolean;
   toggleMastery: (patternId: string, skillId: string) => void;
   saveSettings: (patch: Partial<LabSettings>) => void;
+  syncStatus: 'idle' | 'saving' | 'saved' | 'error';
+  retrySync: () => void;
   importState: (raw: unknown) => boolean;
   resetProgress: () => void;
 }
@@ -59,6 +61,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<LabState>(DEFAULT_STATE);
   const [ready, setReady] = useState(false);
   const readyRef = useRef(false);
+  const syncQueue = useRef<Promise<void>>(Promise.resolve());
+  const syncVersion = useRef(0);
+  const [syncStatus, setSyncStatus] = useState<ProgressContextValue['syncStatus']>('idle');
+  const [syncAttempt, setSyncAttempt] = useState(0);
 
   useEffect(() => {
     if (authStatus !== 'authenticated' || !userId) return;
@@ -90,21 +96,34 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, [authStatus, userId, localKey]);
 
   useEffect(() => {
-    if (!readyRef.current) return;
+    if (!readyRef.current || !userId) return;
     try {
       window.localStorage.setItem(localKey, JSON.stringify(state));
     } catch {
       // Storage full or blocked: the session still works in memory.
     }
+    const version = ++syncVersion.current;
+    setSyncStatus('saving');
     const timer = window.setTimeout(() => {
-      void fetch('/api/state', {
-        method: 'PUT',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ state }),
-      }).catch(() => { /* Keep editing if MongoDB is temporarily unavailable. */ });
+      syncQueue.current = syncQueue.current.then(async () => {
+        if (version !== syncVersion.current) return;
+        try {
+          const response = await fetch('/api/state', {
+            method: 'PUT',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ state }),
+          });
+          if (!response.ok) throw new Error('Save failed');
+          if (version === syncVersion.current) setSyncStatus('saved');
+        } catch {
+          if (version === syncVersion.current) setSyncStatus('error');
+        }
+      });
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [state, localKey, userId]);
+  }, [state, localKey, userId, syncAttempt]);
+
+  const retrySync = useCallback(() => setSyncAttempt((attempt) => attempt + 1), []);
 
   // Keep several open tabs from overwriting each other's progress.
   useEffect(() => {
@@ -242,6 +261,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       isMasteryChecked: (patternId, skillId) => (state.mastery?.[patternId] ?? []).includes(skillId),
       toggleMastery,
       saveSettings,
+      syncStatus,
+      retrySync,
       importState,
       resetProgress,
     };
@@ -258,6 +279,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     toggleReview,
     toggleMastery,
     saveSettings,
+    syncStatus,
+    retrySync,
     importState,
     resetProgress,
   ]);

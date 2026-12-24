@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useProgress } from '@/lib/progress/progress-context';
 import { importFromCsv, importFromJson, type ImportReport } from '@/lib/problems/import';
 import type { LanguageAvailability } from '@/lib/execution/contracts';
+import { Icon } from '@/components/ui/icon';
 
 export function SettingsPanel() {
-  const { state, ready, saveSettings, importState, resetProgress } = useProgress();
+  const { state, ready, saveSettings, importState, resetProgress, syncStatus, retrySync } = useProgress();
   const [engines, setEngines] = useState<LanguageAvailability[]>([]);
   const [resetArmed, setResetArmed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -130,8 +131,12 @@ export function SettingsPanel() {
               </select>
             </label>
             <p className="font-mono text-[10px] leading-snug text-ink-faint">
-              Previewed settings apply to new labs. Playback speed is read when a playground opens.
+              Editor preferences apply in the playground. Playback speed sets the starting speed for visualizations and debugging.
             </p>
+            <div className="flex items-center gap-2 font-mono text-[10px]" role="status">
+              <span>{!ready ? 'Loading settings…' : syncStatus === 'saving' ? 'Saving changes…' : syncStatus === 'error' ? 'Could not save changes.' : syncStatus === 'saved' ? 'Changes saved.' : 'Settings loaded.'}</span>
+              {syncStatus === 'error' ? <button type="button" onClick={retrySync} className="btn px-2 py-1">Retry</button> : null}
+            </div>
           </div>
         </section>
 
@@ -156,11 +161,11 @@ export function SettingsPanel() {
             </div>
           </dl>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={exportProgress} className="btn min-h-[42px] px-3 text-xs">
-              Export progress
+            <button type="button" onClick={exportProgress} aria-label="Export progress" title="Export progress" className="btn min-h-[42px] px-3 text-xs">
+              <Icon name="download" />
             </button>
-            <button type="button" onClick={() => progressInput.current?.click()} className="btn min-h-[42px] px-3 text-xs">
-              Import progress
+            <button type="button" onClick={() => progressInput.current?.click()} aria-label="Import progress" title="Import progress" className="btn min-h-[42px] px-3 text-xs">
+              <Icon name="upload" />
             </button>
             <input
               ref={progressInput}
