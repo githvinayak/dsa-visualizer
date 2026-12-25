@@ -273,7 +273,9 @@ export function instrumentJavaScript(source: string): InstrumentResult {
         insert(statement.start, `${DBG}.step(${lineOf(statement)}); `);
         visitDeclaration(statement);
         const names = (statement.declarations as Node[]).flatMap((decl) => patternNames(decl.id));
-        if (names.length > 0) insert(statement.end, ` ${registers(names)}`);
+        // Acorn's end position excludes an automatically inserted semicolon.
+        // Separate the generated call even when the source omits one.
+        if (names.length > 0) insert(statement.end, `; ${registers(names)}`);
         continue;
       }
       if (statement.type === 'ReturnStatement') {

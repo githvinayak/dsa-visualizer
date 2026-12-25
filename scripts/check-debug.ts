@@ -20,6 +20,23 @@ function check(label: string, condition: boolean, detail?: string) {
   }
 }
 
+const semicolonFree = `function threeSum(nums) {
+  let triplets = []
+  let i = 1
+  let j = 2
+  let k = 0
+  while (i < j && j < nums.length - 1) {
+    const sum = nums[i] + nums[j] + nums[k]
+    if (sum === 0) triplets.push([nums[k], nums[i], nums[j]])
+    k++
+    i++
+  }
+  return triplets
+}`;
+const semicolonFreeRun = debugJavaScript(semicolonFree, 'threeSum', [[-1, 0, 1, 2, -1, -4]]);
+check('semicolon-free declarations debug successfully', semicolonFreeRun.status === 'ok', semicolonFreeRun.error);
+check('semicolon-free declarations produce steps', semicolonFreeRun.steps.length > 0);
+
 const forLoop = `function count(n) {
   let sum = 0;
   for (let i = 0; i < n; i++) {
