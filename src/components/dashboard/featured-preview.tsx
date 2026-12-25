@@ -8,7 +8,7 @@ import type { TrapState } from '@/data/problems/trapping-rain-water';
 
 const INPUT = '[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]';
 
-export function FeaturedPreview() {
+export function FeaturedPreview({ publicPreview = false }: { publicPreview?: boolean }) {
   const trace = useMemo(() => trapTrace(INPUT), []);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -67,9 +67,11 @@ export function FeaturedPreview() {
         <span className="ml-auto font-mono text-[10px] text-ink-soft">
           step {index + 1}/{trace.steps.length}
         </span>
-        <Link href="/problems/trapping-rain-water" className="btn btn-dark min-h-[44px] px-3 text-xs">
-          Open lab →
-        </Link>
+        {!publicPreview ? (
+          <Link href="/problems/trapping-rain-water" className="btn btn-dark min-h-[44px] px-3 text-xs">
+            Open lab →
+          </Link>
+        ) : null}
       </div>
     </div>
   );
