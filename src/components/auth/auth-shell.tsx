@@ -2,21 +2,23 @@
 
 import { SessionProvider, signIn, useSession } from 'next-auth/react';
 import { ProgressProvider } from '@/lib/progress/progress-context';
-import { PublicLanding } from '@/components/auth/public-landing';
+import { PublicHome } from '@/components/auth/public-home';
 
 function GoogleSignIn() {
   return (
     <button
       type="button"
       onClick={() => void signIn('google', { redirectTo: window.location.href })}
-      className="btn btn-dark min-h-[48px] px-5 text-sm"
+      className="btn btn-dark min-h-[40px] px-3 text-sm"
     >
-      Continue with Google
+      <span aria-hidden className="font-display text-base font-bold">G</span> Sign in with Google
     </button>
   );
 }
 
-function AuthenticatedApp({ children }: { children: React.ReactNode }) {
+type HomeStats = { total: number; patternTitles: string[]; visualized: number };
+
+function AuthenticatedApp({ children, homeStats }: { children: React.ReactNode; homeStats: HomeStats }) {
   const { status } = useSession();
 
   if (status === 'loading') {
@@ -24,16 +26,16 @@ function AuthenticatedApp({ children }: { children: React.ReactNode }) {
   }
 
   if (status !== 'authenticated') {
-    return <PublicLanding action={<GoogleSignIn />} />;
+    return <PublicHome {...homeStats} action={<GoogleSignIn />} />;
   }
 
   return <ProgressProvider>{children}</ProgressProvider>;
 }
 
-export function AuthShell({ children }: { children: React.ReactNode }) {
+export function AuthShell({ children, homeStats }: { children: React.ReactNode; homeStats: HomeStats }) {
   return (
     <SessionProvider>
-      <AuthenticatedApp>{children}</AuthenticatedApp>
+      <AuthenticatedApp homeStats={homeStats}>{children}</AuthenticatedApp>
     </SessionProvider>
   );
 }

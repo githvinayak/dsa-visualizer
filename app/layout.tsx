@@ -4,6 +4,7 @@ import './globals.css';
 import { SiteHeader } from '@/components/layout/site-header';
 import { Footer } from '@/components/layout/footer';
 import { AuthShell } from '@/components/auth/auth-shell';
+import { curriculum, getCatalogStats } from '@/lib/problems/registry';
 
 const display = Space_Grotesk({
   subsets: ['latin'],
@@ -35,6 +36,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const { total, visualized } = getCatalogStats();
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-paper font-sans antialiased">
@@ -44,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <AuthShell>
+        <AuthShell homeStats={{ total, visualized, patternTitles: curriculum.map((pattern) => pattern.title) }}>
           <SiteHeader />
           <main id="main" className="mx-auto w-full max-w-[1600px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
             {children}

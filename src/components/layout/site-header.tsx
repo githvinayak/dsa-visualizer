@@ -1,11 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { ProfileAvatar } from '@/components/profile/profile-avatar';
-import { Icon } from '@/components/ui/icon';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 
 const NAV = [
   { href: '/', label: 'Home' },
@@ -16,19 +15,6 @@ const NAV = [
 export function SiteHeader() {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const saved = window.localStorage.getItem('theme');
-    const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    setDark(isDark);
-    document.documentElement.classList.toggle('dark', isDark);
-  }, []);
-  const toggleTheme = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle('dark', next);
-    window.localStorage.setItem('theme', next ? 'dark' : 'light');
-  };
 
   return (
     <header className="sticky top-0 z-40 border-b-[3px] border-ink bg-paper/95 backdrop-blur-[2px]">
@@ -70,16 +56,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-pressed={dark}
-            className="border-[3px] border-ink bg-card px-2.5 py-1 font-mono text-[10px] font-bold hover:bg-yellow"
-            title="Toggle dark theme"
-            aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-          >
-            <Icon name={dark ? 'sun' : 'moon'} />
-          </button>
+          <ThemeToggle />
           <Link
             href="/profile"
             aria-current={pathname === '/profile' || pathname.startsWith('/profile/') ? 'page' : undefined}
