@@ -80,6 +80,7 @@ export interface TestCase {
   args: unknown[];
   expected: unknown;
   hidden?: boolean;
+  comparison?: 'unordered' | 'unordered-groups' | 'longest-palindrome' | 'course-order' | 'peak-index';
 }
 
 export interface LearningContent {

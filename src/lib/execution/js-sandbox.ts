@@ -107,6 +107,42 @@ function deepEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
+function matchesTest(actual: unknown, test: TestCase): boolean {
+  const expected = test.expected;
+  if (test.comparison === 'unordered' || test.comparison === 'unordered-groups') {
+    if (!Array.isArray(actual) || !Array.isArray(expected)) return false;
+    const normalize = (values: unknown[]) => values.map((value) => {
+      if (test.comparison === 'unordered-groups' && Array.isArray(value)) {
+        return JSON.stringify(value.map((item) => JSON.stringify(item)).sort());
+      }
+      return JSON.stringify(value);
+    }).sort();
+    return deepEqual(normalize(actual), normalize(expected));
+  }
+  if (test.comparison === 'longest-palindrome') {
+    const input = test.args[0];
+    return typeof actual === 'string' && typeof expected === 'string' && typeof input === 'string'
+      && actual.length === expected.length && input.includes(actual)
+      && actual === [...actual].reverse().join('');
+  }
+  if (test.comparison === 'course-order') {
+    if (!Array.isArray(actual) || !Array.isArray(expected)) return false;
+    if (expected.length === 0) return actual.length === 0;
+    const [count, prerequisites] = test.args;
+    if (typeof count !== 'number' || !Array.isArray(prerequisites) || actual.length !== count) return false;
+    if (!actual.every((course) => Number.isInteger(course) && course >= 0 && course < count)) return false;
+    const positions = new Map(actual.map((course, index) => [course, index]));
+    return positions.size === count && prerequisites.every(([course, before]) => positions.get(before)! < positions.get(course)!);
+  }
+  if (test.comparison === 'peak-index') {
+    const values = test.args[0];
+    if (!Array.isArray(values) || typeof actual !== 'number' || !Number.isInteger(actual) || actual < 0 || actual >= values.length) return false;
+    return (actual === 0 || values[actual] > values[actual - 1])
+      && (actual === values.length - 1 || values[actual] > values[actual + 1]);
+  }
+  return deepEqual(actual, expected);
+}
+
 export interface SandboxRun {
   results: TestResult[];
   logs: string[];
@@ -184,7 +220,7 @@ export function runJavaScriptTests(code: string, functionName: string, tests: Te
       continue;
     }
 
-    const passed = deepEqual(actual, test.expected);
+    const passed = matchesTest(actual, test);
     results.push({
       name: test.name,
       hidden: Boolean(test.hidden),

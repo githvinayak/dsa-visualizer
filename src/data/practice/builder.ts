@@ -1,5 +1,6 @@
 import type { CodeLine, Difficulty, Problem, TestCase, Topic } from '@/lib/problems/types';
 import { slugify } from '@/lib/problems/import';
+import { catalogTestCases } from '@/data/practice/test-cases';
 
 /** Pattern-level notes shared by the problems in that pattern. The per-problem
  * intuition and approach stay specific. */
@@ -159,6 +160,19 @@ export interface CatalogEntry {
 
 const line = (text: string): CodeLine => ({ text });
 
+function comparisonFor(fn: string): Pick<TestCase, 'comparison'> {
+  if (['groupAnagrams', 'threeSum', 'subsets', 'subsetsWithDup', 'combinationSum', 'combinationSum2'].includes(fn)) {
+    return { comparison: 'unordered-groups' };
+  }
+  if (['topKFrequent', 'permute', 'permuteUnique', 'generateParenthesis', 'solveNQueens', 'kClosest', 'pacificAtlantic'].includes(fn)) {
+    return { comparison: 'unordered' };
+  }
+  if (fn === 'longestPalindrome') return { comparison: 'longest-palindrome' };
+  if (fn === 'findOrder') return { comparison: 'course-order' };
+  if (fn === 'findPeakElement') return { comparison: 'peak-index' };
+  return {};
+}
+
 function starterJavaScript(entry: CatalogEntry): CodeLine[] {
   return [
     line('/**'),
@@ -186,7 +200,7 @@ function starterJava(entry: CatalogEntry): CodeLine[] {
 /**
  * Build the catalog problem from compact metadata. These problems are practice
  * problems: they have a function signature, a starter file and an automated
- * example test. They do not claim a visualization or hidden tests.
+ * example test and additional cases.
  */
 export function buildCatalog(entries: CatalogEntry[]): Problem[] {
   return entries.map((entry) => {
@@ -202,6 +216,10 @@ export function buildCatalog(entries: CatalogEntry[]): Problem[] {
       expected = JSON.parse(entry.exampleOut);
     } catch {
       throw new Error(`Practice problem "${entry.title}" must have a JSON exampleOut to create its example test.`);
+    }
+    const extraCases = catalogTestCases[entry.fn];
+    if (!extraCases?.length) {
+      throw new Error(`Practice problem "${entry.title}" needs additional test cases.`);
     }
 
     return {
@@ -242,12 +260,21 @@ export function buildCatalog(entries: CatalogEntry[]): Problem[] {
         defaultInput: '',
         samples: [],
         random: () => '',
-        tests: [{ name: 'Example', args: entry.exampleArgs, expected } satisfies TestCase],
+        tests: [
+          { name: 'Example', args: entry.exampleArgs, expected, ...comparisonFor(entry.fn) } satisfies TestCase,
+          ...extraCases.map(([args, expected], index): TestCase => ({
+            name: `Additional case ${index + 1}`,
+            args,
+            expected,
+            hidden: true,
+            ...comparisonFor(entry.fn),
+          })),
+        ],
         parse: () => ({
           ok: false,
-          error: 'This problem runs against its example test.',
+          error: 'This problem runs against its configured test cases.',
         }),
-        executionNote: 'This question runs against the example test shown above.',
+        executionNote: 'Run tests checks the example and additional hidden cases.',
       },
       code: {
         javascript: starterJavaScript(entry),
