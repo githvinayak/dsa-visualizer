@@ -37,6 +37,12 @@ export interface LabState {
   mastery?: Record<string, string[]>;
   /** Recent execution measurements, newest last. */
   runs?: SolutionRun[];
+  jsLearning?: {
+    statuses: Record<string, 'in-progress' | 'completed'>;
+    drafts: Record<string, string>;
+    revision: string;
+    missed: string[];
+  };
 }
 
 export const DEFAULT_STATE: LabState = {
@@ -49,6 +55,7 @@ export const DEFAULT_STATE: LabState = {
   reviews: {},
   mastery: {},
   runs: [],
+  jsLearning: { statuses: {}, drafts: {}, revision: '', missed: [] },
 };
 
 export const STORAGE_KEY = 'dsa-lab:state:v1';
@@ -127,6 +134,17 @@ export function sanitizeState(raw: unknown): LabState {
   const runs = Array.isArray(input.runs)
     ? input.runs.filter((run): run is SolutionRun => Boolean(run && typeof run.problemId === 'string' && (run.language === 'javascript' || run.language === 'java') && typeof run.durationMs === 'number' && typeof run.passed === 'number' && typeof run.total === 'number' && typeof run.success === 'boolean' && typeof run.completedAt === 'string')).slice(-500)
     : [];
+  const js = input.jsLearning;
+  const statuses: Record<string, 'in-progress' | 'completed'> = {};
+  const drafts: Record<string, string> = {};
+  if (js && typeof js === 'object') {
+    for (const [key, value] of Object.entries(js.statuses ?? {})) {
+      if (value === 'in-progress' || value === 'completed') statuses[key] = value;
+    }
+    for (const [key, value] of Object.entries(js.drafts ?? {})) {
+      if (typeof value === 'string' && value.length <= 20000) drafts[key] = value;
+    }
+  }
   return {
     version: 1,
     bookmarks: Array.isArray(input.bookmarks)
@@ -152,6 +170,12 @@ export function sanitizeState(raw: unknown): LabState {
     reviews,
     mastery,
     runs,
+    jsLearning: {
+      statuses,
+      drafts,
+      revision: typeof js?.revision === 'string' ? js.revision.slice(0, 20000) : '',
+      missed: Array.isArray(js?.missed) ? js.missed.filter((v): v is string => typeof v === 'string').slice(-100) : [],
+    },
   };
 }
 
