@@ -46,6 +46,7 @@ interface ProgressContextValue {
   retrySync: () => void;
   importState: (raw: unknown) => boolean;
   resetProgress: () => void;
+  updateJsLearning: (update: (current: NonNullable<LabState['jsLearning']>) => NonNullable<LabState['jsLearning']>) => void;
 }
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -226,6 +227,13 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));
   }, []);
 
+  const updateJsLearning = useCallback<ProgressContextValue['updateJsLearning']>((update) => {
+    setState((prev) => ({
+      ...prev,
+      jsLearning: update(prev.jsLearning ?? { statuses: {}, drafts: {}, revision: '', missed: [] }),
+    }));
+  }, []);
+
   const importState = useCallback((raw: unknown) => {
     setState(sanitizeState(raw));
     return true;
@@ -265,6 +273,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       retrySync,
       importState,
       resetProgress,
+      updateJsLearning,
     };
   }, [
     state,
@@ -283,6 +292,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     retrySync,
     importState,
     resetProgress,
+    updateJsLearning,
   ]);
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
