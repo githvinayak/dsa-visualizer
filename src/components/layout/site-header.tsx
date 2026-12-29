@@ -10,6 +10,7 @@ const NAV = [
   { href: '/', label: 'Home' },
   { href: '/problems', label: 'Plan' },
   { href: '/guide', label: 'Study plan' },
+  { href: '/javascript', label: 'JavaScript' },
 ];
 
 export function SiteHeader() {
