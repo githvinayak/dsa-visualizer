@@ -21,6 +21,8 @@ export type DebugStepKind =
 export interface DebugVariable {
   name: string;
   value: string;
+  /** Present for arrays, including arrays whose displayed contents are truncated. */
+  arrayLength?: number;
 }
 
 export interface DebugLoop {

@@ -1,5 +1,9 @@
 /** Reference implementations are delivered only when explicitly requested. */
 export const solutions: Record<string, string> = {
+  'spread-pick': 'function publicProfile(user) {\n  const { password, ...publicFields } = user;\n  return publicFields;\n}',
+  'copy-update': 'function setTheme(state, theme) {\n  return { ...state, settings: { ...state.settings, theme } };\n}',
+  'module-cache': 'function createMemoLoader(factory) {\n  const cache = new Map();\n  return key => {\n    if (!cache.has(key)) cache.set(key, factory(key));\n    return cache.get(key);\n  };\n}',
+  'module-cycle': 'function createModuleLoader(factories) {\n  const cache = new Map();\n  function load(id) {\n    if (cache.has(id)) return cache.get(id).exports;\n    if (!Object.hasOwn(factories, id)) throw new Error("Unknown module");\n    const module = { exports: {} };\n    cache.set(id, module);\n    try { factories[id](module, load); }\n    catch (error) { cache.delete(id); throw error; }\n    return module.exports;\n  }\n  return load;\n}',
   label: 'function getUserLabel({ name, id }) {\n  return name + "#" + id;\n}',
   city: 'function getCity({ address: { city } }) {\n  return city;\n}',
   role: 'function getRole({ role: value = "reader" }) {\n  return value;\n}',
@@ -24,7 +28,7 @@ export const solutions: Record<string, string> = {
   counts: 'function countWords(words) {\n  const counts = new Map();\n  for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);\n  return counts;\n}',
   unique: 'function uniqueValues(values) {\n  return [...new Set(values)];\n}',
   store: 'function createPrivateStore() {\n  const data = new WeakMap();\n  return { set: (key, value) => data.set(key, value), get: key => data.get(key) };\n}',
-  modules: '// math.mjs\n// export function sum(a, b) { return a + b; }\n\n// format.mjs\n// export default function format(name) { return "Hello, " + name; }\n\n// Adapter for the exercise runner\nfunction moduleExample() { return { sum: (a,b) => a+b, format: name => "Hello, " + name }; }',
+  modules: '// math.mjs\nexport function sum(a, b) { return a + b; }\n\n// format.mjs\nexport default function format(name) { return "Hello, " + name; }\n\n// main.mjs\nimport { sum } from "./math.mjs";\nimport greet from "./format.mjs";\nconsole.log(sum(2, 3));\nconsole.log(greet("Ada"));',
   curry: 'function curry(fn) {\n  function collect(args) {\n    return (...next) => {\n      const all = [...args, ...next];\n      return all.length >= fn.length ? fn(...all) : collect(all);\n    };\n  }\n  return collect([]);\n}',
   compose: 'function compose(...fns) {\n  return value => fns.reduceRight((result, fn) => fn(result), value);\n}',
   flatten: 'function flatten(arr, depth = Infinity) {\n  const result = [];\n  for (const value of arr) {\n    if (Array.isArray(value) && depth > 0) result.push(...flatten(value, depth - 1));\n    else result.push(value);\n  }\n  return result;\n}',

@@ -221,6 +221,20 @@ check(
 const edited = instrumentJavaScript('function a() { return 1; }');
 check('instrumentation keeps one line', edited.ok && edited.code.split('\n').length === 1);
 
+const rightPointer = `function moveZeroes(nums) {
+  let i = 0;
+  let j = nums.length - 1;
+  while (i < j) { break; }
+}`;
+for (const nums of [[0, 1, 0, 3, 12], [0, 1, 0, 3, 1, 2], []]) {
+  const run = debugJavaScript(rightPointer, 'moveZeroes', [nums]);
+  const firstCondition = run.steps.find((s) => s.kind === 'condition');
+  check(`array length recorded for ${JSON.stringify(nums)}`,
+    firstCondition?.vars.some((v) => v.name === 'nums' && v.arrayLength === nums.length) ?? false);
+  check(`right pointer matches last index for length ${nums.length}`,
+    firstCondition?.vars.some((v) => v.name === 'j' && v.value === String(nums.length - 1)) ?? false);
+}
+
 // Line numbers must not drift: each recorded statement line must exist in the source.
 const sourceLines = forLoop.split('\n');
 for (const step of forRun.steps) {

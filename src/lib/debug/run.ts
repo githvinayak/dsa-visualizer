@@ -11,8 +11,8 @@ interface RawStep {
   line: number;
   kind: DebugStep['kind'];
   stack: string[];
-  vars: [string, string][];
-  globals: [string, string][];
+  vars: [string, string, (number | null)?][];
+  globals: [string, string, (number | null)?][];
   loops: DebugLoop[];
   branch?: 'then' | 'else';
   condition?: { id: string | null; text: string; result: boolean };
@@ -27,9 +27,13 @@ interface RawTrace {
   truncated: boolean;
 }
 
-function toVariables(list: [string, string][] | undefined): DebugVariable[] {
+function toVariables(list: [string, string, (number | null)?][] | undefined): DebugVariable[] {
   if (!Array.isArray(list)) return [];
-  return list.slice(0, MAX_VARIABLES).map(([name, value]) => ({ name, value }));
+  return list.slice(0, MAX_VARIABLES).map(([name, value, length]) => ({
+    name,
+    value,
+    ...(typeof length === 'number' ? { arrayLength: length } : {}),
+  }));
 }
 
 function describe(step: RawStep, lines: string[]): string {

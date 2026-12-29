@@ -1,0 +1,56 @@
+'use client';
+
+import { useState } from 'react';
+import { useProgress } from '@/lib/progress/progress-context';
+import { todayISO } from '@/lib/progress/types';
+import { panelButton, panelField } from './exercise-panel';
+import { setLearningStatus, toggleLearningItem, type TopicStatus as Status } from '@/lib/javascript/learning-state';
+
+const skills = ['Concept learning', 'Output prediction', 'Hands-on implementation', 'Recall', 'Interview readiness'];
+const routine = ['Learn · 30 min', 'Hands-on · 60 min', 'Recall · 30 min', 'Designated drill · 90 min'];
+
+export function LearningControls({ id }: { id: string }) {
+  const { state, updateJsLearning } = useProgress();
+  const learning = state.jsLearning;
+  const selected = learning?.skills?.[id] ?? [];
+  const weak = learning?.weak?.[id] ?? '';
+  return <section className="space-y-3 border-[3px] border-ink bg-card p-4">
+    <h3 className="text-xl font-bold">Manual learning indicators</h3>
+    <p className="text-sm text-ink-soft">Check each area yourself. Scores never change these indicators or topic status.</p>
+    <div className="grid gap-2 sm:grid-cols-2">{skills.map((skill) => <label key={skill} className="flex items-center gap-2">
+      <input type="checkbox" checked={selected.includes(skill)} onChange={() => updateJsLearning((current) => toggleLearningItem(current, 'skills', id, skill))} />{skill}
+    </label>)}</div>
+    <label className="block font-bold">Weak areas to revisit
+      <textarea className={`${panelField} mt-1`} value={weak} placeholder="Record a specific gap or question"
+        onChange={(e) => { const text = e.target.value.slice(0, 1000); updateJsLearning((current) => ({ ...current, weak: { ...current.weak, [id]: text } })); }} />
+    </label>
+  </section>;
+}
+
+export function DailyRoutine() {
+  const { state, updateJsLearning } = useProgress();
+  const [day] = useState(() => todayISO());
+  const selected = state.jsLearning?.routine?.[day] ?? [];
+  return <section className="space-y-3 border-[3px] border-ink bg-card p-4">
+    <h3 className="text-xl font-bold">Daily routine · {day}</h3>
+    <p className="text-sm text-ink-soft">Track each activity independently when you finish it.</p>
+    <div className="grid gap-2 sm:grid-cols-2">{routine.map((activity) => <label key={activity} className="flex items-center gap-2">
+      <input type="checkbox" checked={selected.includes(activity)} onChange={() => updateJsLearning((current) => toggleLearningItem(current, 'routine', day, activity))} />{activity}
+    </label>)}</div>
+  </section>;
+}
+
+export function TopicStatus({ index }: { index: number }) {
+  const { state, updateJsLearning } = useProgress();
+  const status = state.jsLearning?.statuses[String(index)] ?? 'not-started';
+  return <label className="block font-bold">Manual topic status
+    <select className={`${panelField} mt-1`} value={status} onChange={(e) => {
+      const value = e.target.value;
+      if (value === 'not-started' || value === 'in-progress' || value === 'completed') {
+        updateJsLearning((current) => setLearningStatus(current, String(index), value as Status));
+      }
+    }}>
+      <option value="not-started">Not started</option><option value="in-progress">In progress</option><option value="completed">Completed</option>
+    </select>
+  </label>;
+}

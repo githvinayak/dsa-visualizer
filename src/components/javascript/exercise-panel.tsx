@@ -15,9 +15,13 @@ export function ExercisePanel({ id }: { id: string }) {
   const [result, setResult] = useState('');
   const [busy, setBusy] = useState(false);
   const [checked, setChecked] = useState<number[]>([]);
-  const code = state.jsLearning?.drafts[id] ?? `${exercise.signature} {\n  // Write your implementation here.\n}\n`;
+  const [attempted, setAttempted] = useState(false);
+  const starter = exercise.starter ?? `${exercise.signature} {\n  // Write your implementation here.\n}\n`;
+  const code = state.jsLearning?.drafts[id] ?? starter;
 
   async function run() {
+    if (code === starter) { setResult('Write an implementation before running checks.'); return; }
+    setAttempted(true);
     setBusy(true);
     try {
       const response = await fetch('/api/js-learning/check', {
@@ -55,9 +59,13 @@ export function ExercisePanel({ id }: { id: string }) {
     <div className="flex flex-wrap gap-2">
       {!exercise.manual && <button className={panelButton} disabled={busy} onClick={() => void run()}>{busy ? 'Running…' : 'Run checks'}</button>}
       <button className={panelButton} onClick={() => setHint(!hint)}>{hint ? 'Hide hint' : 'Hint'}</button>
-      <button className={panelButton} onClick={() => void reveal()}>{solution ? 'Hide reference' : 'Request reference'}</button>
+      <button className={panelButton} disabled={!attempted && !solution} onClick={() => void reveal()}>{solution ? 'Hide reference' : 'Request reference'}</button>
     </div>
-    {exercise.manual && <p className="text-sm text-ink-soft">Run this utility in your browser or Node.js and check each scenario manually.</p>}
+    {exercise.manual && <div className="space-y-2">
+      <p className="text-sm text-ink-soft">{id === 'modules' ? 'Copy the sections into the named .mjs files, then run node main.mjs and check each scenario.' : 'Run this utility in your browser or Node.js and check each scenario manually.'}</p>
+      <label className="flex gap-2 text-sm"><input type="checkbox" checked={attempted} disabled={code === starter} onChange={(e) => setAttempted(e.target.checked)} />I attempted the implementation and manual checks</label>
+    </div>}
+    {!attempted && <p className="text-xs text-ink-soft">Attempt the exercise before requesting the reference.</p>}
     {hint && <p className="border-l-[3px] border-ink pl-3 text-sm">{exercise.hint}</p>}
     {result && <pre role="status" className="whitespace-pre-wrap border-[3px] border-ink bg-paper p-3 text-sm">{result}</pre>}
     {solution && <pre className="overflow-auto border-[3px] border-ink bg-paper p-3 text-sm">{solution}</pre>}

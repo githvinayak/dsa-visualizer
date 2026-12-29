@@ -68,11 +68,16 @@ function Variables({ list, previous }: { list: DebugVariable[]; previous: DebugV
                 {variable.name}
               </th>
               <td
-                className={`break-all px-2 py-1 ${changed ? 'bg-yellow/70 font-bold' : ''}`}
+                className={`break-words px-2 py-1 ${changed ? 'bg-yellow/70 font-bold' : ''}`}
                 title={changed && before ? `was ${before.value}` : undefined}
               >
                 {variable.value}
                 {changed && before ? <span className="ml-1 font-normal text-ink-faint">(was {before.value})</span> : null}
+                {variable.arrayLength !== undefined ? (
+                  <span className="mt-1 block text-[10px] font-normal text-ink-soft">
+                    length {variable.arrayLength} · {variable.arrayLength ? `last index ${variable.arrayLength - 1}` : 'empty'}
+                  </span>
+                ) : null}
               </td>
             </tr>
           );

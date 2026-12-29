@@ -95,7 +95,8 @@ function preludeSource(functionName: string): string {
     for (var i = 0; i < names.length; i += 1) {
       var name = names[i];
       try {
-        out.push([name, serialize(frame.vars[name](), 3)]);
+        var value = frame.vars[name]();
+        out.push([name, serialize(value, 3), Array.isArray(value) ? value.length : null]);
       } catch (error) {
         /* A binding that left its block cannot be read. Skip it. */
       }

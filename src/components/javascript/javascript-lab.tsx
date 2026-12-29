@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { jsTopics } from '@/data/javascript/topics';
-import { jsLessons, lessonApplications } from '@/data/javascript/lessons';
+import { deepUnits } from '@/data/javascript/deep';
+import { DeepModule } from './deep-module';
+import { DailyRoutine, LearningControls, TopicStatus } from './learning-controls';
+import { emptyLearning } from '@/lib/javascript/learning-state';
 import { drillIds, exercises, labIds } from '@/data/javascript/exercises';
-import { interviewQuestions } from '@/data/javascript/interview';
+import { InterviewBank } from './interview-bank';
 import { useProgress } from '@/lib/progress/progress-context';
 import { ExercisePanel, panelButton as button, panelField as field } from './exercise-panel';
 import { JsPlaygrounds } from './playground';
@@ -17,23 +20,23 @@ const statusLabels: Record<Status, string> = { 'not-started': 'Not started', 'in
 export function JavaScriptLab() {
   const [tab, setTab] = useState<Tab>('Overview');
   const [topic, setTopic] = useState(0);
-  const { state, updateJsLearning, syncStatus } = useProgress();
+  const [deepUnit, setDeepUnit] = useState(0);
+  const { state, syncStatus } = useProgress();
   const learning = state.jsLearning ?? { statuses: {}, drafts: {}, revision: '', missed: [] };
   const status = (i: number): Status => learning.statuses[String(i)] ?? 'not-started';
   const completed = jsTopics.filter((_, i) => status(i) === 'completed').length;
   const active = jsTopics.filter((_, i) => status(i) === 'in-progress').length;
   const next = jsTopics.findIndex((_, i) => status(i) !== 'completed');
-  const changeStatus = (i: number, value: Status) => updateJsLearning((current) => {
-    const statuses = { ...current.statuses };
-    if (value === 'not-started') delete statuses[String(i)];
-    else statuses[String(i)] = value;
-    return { ...current, statuses };
-  });
   function openTopic(i: number) { setTopic(i); setTab('Roadmap'); }
+  function revisit(id: string) {
+    if (id.startsWith('topic:')) { openTopic(Number(id.slice(6))); return; }
+    const index = deepUnits.findIndex((u) => id === `module:${u.id}`);
+    if (index >= 0) { setDeepUnit(index); setTab('Current module'); }
+  }
   function exportProgress() {
     const payload = {
       topics: jsTopics.map((t, i) => ({ title: t.title, status: status(i) })),
-      revision: learning.revision, missed: learning.missed,
+      revision: learning.revision, missed: learning.missed, skills: state.jsLearning?.skills ?? {}, weak: state.jsLearning?.weak ?? {}, routine: state.jsLearning?.routine ?? {},
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = 'javascript-learning-progress.json'; a.click();
@@ -70,6 +73,7 @@ export function JavaScriptLab() {
         </article>
       </div>
       <p className="font-mono text-xs text-ink-soft">Account sync · {syncStatus}</p>
+      <DailyRoutine />
       <button className={button} onClick={exportProgress}>Export progress</button>
     </section>}
     {tab === 'Roadmap' && <section className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
@@ -84,87 +88,21 @@ export function JavaScriptLab() {
         <div className="border-[3px] border-ink bg-paper p-3 font-mono text-sm">{jsTopics[topic].flow}</div>
         <pre className="overflow-auto bg-paper p-3 text-sm">{jsTopics[topic].example}</pre>
         <h3 className="text-xl font-bold">Interview vocabulary</h3><p>{jsTopics[topic].term}</p>
-        <h3 className="text-xl font-bold">Recall and interview</h3>
-        <p>{jsTopics[topic].question}</p><Recall key={topic} model={jsTopics[topic].explanation} />
-        <h3 className="text-xl font-bold">Hands-on exercise</h3>
-        <p>Modify the example, predict the result, then run it locally. Explain the mechanism and record one edge case in Revision.</p>
-        <label className="block font-bold">Manual status
-          <select className={`${field} mt-1`} value={status(topic)} onChange={(e) => changeStatus(topic, e.target.value as Status)}>
-            {Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </label>
+        <button className={button} onClick={() => setTab('Interview')}>Practice this topic</button>
+        {[17, 23, 24].includes(topic)
+          ? <button className={button} onClick={() => { setDeepUnit(topic === 17 ? 2 : topic === 23 ? 4 : 3); setTab('Current module'); }}>Open full learning unit</button>
+          : <p className="border-l-[3px] border-ink pl-3 text-sm">Roadmap preview. The full teaching pack for this topic is pending. Practice with its interview bank while the curriculum is expanded.</p>}
+        <TopicStatus index={topic} />
+        <LearningControls id={`topic:${topic}`} />
       </article>
     </section>}
-    {tab === 'Current module' && <CurrentModule />}
+    {tab === 'Current module' && <DeepModule initialUnit={deepUnit} />}
     {tab === 'Playgrounds' && <JsPlaygrounds />}
     {tab === 'Coding lab' && <ExerciseCollection ids={labIds} />}
     {tab === '90-minute drill' && <Drill />}
-    {tab === 'Interview' && <Interview />}
-    {tab === 'Revision' && <Revision exportProgress={exportProgress} />}
+    {tab === 'Interview' && <InterviewBank initialTopic={topic} />}
+    {tab === 'Revision' && <Revision exportProgress={exportProgress} revisit={revisit} />}
   </div>;
-}
-
-function Recall({ model }: { model: string }) {
-  const [answer, setAnswer] = useState('');
-  const [show, setShow] = useState(false);
-  return <div className="space-y-2">
-    <textarea className={field} placeholder="Explain in your own words" value={answer} onChange={(e) => setAnswer(e.target.value)} />
-    <button className={button} onClick={() => setShow(!show)}>{show ? 'Hide model' : 'Compare with model'}</button>
-    {show && <p className="border-l-[3px] border-ink pl-3">{model} Compare your explanation for accuracy and terminology.</p>}
-  </div>;
-}
-
-function CurrentModule() {
-  const [lesson, setLesson] = useState(0);
-  const [step, setStep] = useState(0);
-  const [answer, setAnswer] = useState('');
-  const [checked, setChecked] = useState(false);
-  const [recall, setRecall] = useState(false);
-  const [debugHint, setDebugHint] = useState(false);
-  const { updateJsLearning } = useProgress();
-  const item = jsLessons[lesson], prediction = item.predictions[step];
-  function select(i: number) { setLesson(i); setStep(0); setAnswer(''); setChecked(false); setRecall(false); setDebugHint(false); }
-  const exerciseId = ['label', 'city', 'role', 'merge', 'sum', 'clone', 'name', 'clone', 'counts', 'unique', 'store', 'modules'][lesson];
-  return <section className="space-y-4">
-    <h2 className="text-2xl font-bold">Current study module</h2>
-    <label className="block font-bold">Concept
-      <select className={`${field} mt-1`} value={lesson} onChange={(e) => select(Number(e.target.value))}>
-        {jsLessons.map((l, i) => <option key={l.title} value={i}>{i + 1}. {l.title}</option>)}
-      </select>
-    </label>
-    <article className="brutal-border space-y-4 bg-card p-5 shadow-brutal">
-      <h3 className="text-3xl font-bold">{item.title}</h3>
-      <div className="border-[3px] border-ink bg-paper p-3 font-mono text-sm">{item.flow}</div>
-      <p>{item.model}</p><p className="text-sm"><strong>Interview vocabulary</strong> · {item.vocabulary}</p>
-      <h4 className="text-xl font-bold">Predict output · {step + 1} / 3</h4>
-      <pre className="overflow-auto border-2 border-ink bg-paper p-3 text-sm">{prediction.code}</pre>
-      <input className={field} placeholder="Your predicted output" value={answer} onChange={(e) => { setAnswer(e.target.value); setChecked(false); }} />
-      <button className={button} disabled={!answer.trim()} onClick={() => {
-        setChecked(true);
-        if (answer.trim() !== prediction.answer) updateJsLearning((current) => ({
-          ...current, missed: [...new Set([...current.missed, `${item.title} · ${prediction.code}`])].slice(-100),
-        }));
-      }}>Check prediction</button>
-      {checked && <p role="status" className="border-l-[3px] border-ink pl-3">
-        <strong>{answer.trim() === prediction.answer ? 'Correct.' : `Expected ${prediction.answer}.`}</strong> {prediction.explanation}
-      </p>}
-      {checked && step < 2 && <button className={button} onClick={() => { setStep(step + 1); setAnswer(''); setChecked(false); }}>Next prediction</button>}
-      {checked && step === 2 && <>
-        <h4 className="text-xl font-bold">Apply and debug</h4>
-        <p>{lessonApplications[lesson][0]}</p>
-        <pre className="overflow-auto border-2 border-ink bg-paper p-3 text-sm">{lessonApplications[lesson][1]}</pre>
-        <p className="text-sm">Explain the behavior and propose a correction.</p>
-        <button className={button} onClick={() => setDebugHint(!debugHint)}>{debugHint ? 'Hide correction' : 'Reveal correction'}</button>
-        {debugHint && <p>{lessonApplications[lesson][2]}</p>}
-        <h4 className="text-xl font-bold">Implement and recall</h4><p>{item.exercise}</p>
-        <ExercisePanel key={exerciseId} id={exerciseId} />
-        <p className="font-bold">{item.recall}</p><Recall key={lesson} model={item.model} />
-        <button className={button} onClick={() => setRecall(!recall)}>{recall ? 'Hide interview prompt' : 'Interview practice'}</button>
-        {recall && <p>Explain {item.title.toLowerCase()} in 30–60 seconds using the term above. Give a practical example and one limitation.</p>}
-        {lesson < jsLessons.length - 1 && <button className={button} onClick={() => select(lesson + 1)}>Next concept</button>}
-      </>}
-    </article>
-  </section>;
 }
 
 function ExerciseCollection({ ids }: { ids: string[] }) {
@@ -209,51 +147,13 @@ function Drill() {
   </section>;
 }
 
-function Interview() {
-  const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState('');
-  const [checked, setChecked] = useState(false);
-  const { updateJsLearning } = useProgress();
-  const question = interviewQuestions[index];
-  const isChoice = 'options' in question;
-  const isCode = 'exercise' in question;
-  const terms = 'terms' in question ? question.terms : [];
-  const matched = terms.filter((term) => answer.toLowerCase().includes(term));
-  const correct = isChoice ? answer === question.answer : matched.length === terms.length;
-  return <section className="space-y-4">
-    <h2 className="text-2xl font-bold">Interview practice</h2>
-    <div className="brutal-border space-y-4 bg-card p-5 shadow-brutal">
-      <p className="font-mono text-xs uppercase">{index + 1} / {interviewQuestions.length} · {question.type}</p>
-      <h3 className="text-xl font-bold">{question.prompt}</h3>
-      {isCode ? <ExercisePanel id={question.exercise} /> : <>
-        {isChoice ? <div className="flex flex-col gap-2">{question.options.map((option) => <button key={option}
-          className={`${button} justify-start ${answer === option ? 'bg-yellow' : ''}`}
-          onClick={() => { setAnswer(option); setChecked(false); }}>{option}</button>)}</div>
-          : <textarea className={field} placeholder="Explain the mechanism and terminology" value={answer} onChange={(e) => { setAnswer(e.target.value); setChecked(false); }} />}
-        <button className={button} disabled={!answer.trim()} onClick={() => {
-          setChecked(true);
-          if (!correct) updateJsLearning((current) => ({ ...current, missed: [...new Set([...current.missed, question.prompt])].slice(-100) }));
-        }}>Evaluate answer</button>
-        {checked && <div role="status" className="border-l-[3px] border-ink pl-3">
-          <strong>{isChoice ? (correct ? 'Correct.' : `Expected: ${question.answer}.`) : `Terminology check · ${matched.length}/${terms.length} terms`}</strong>
-          <p>{question.explanation}</p>
-          {!isChoice && <p className="text-sm">Review the mechanism and clarity yourself. Missing terms · {terms.filter((term) => !matched.includes(term)).join(', ') || 'none'}. A keyword match alone does not establish correctness.</p>}
-        </div>}
-      </>}
-      <div className="flex gap-2">
-        <button className={button} disabled={index === 0} onClick={() => { setIndex(index - 1); setAnswer(''); setChecked(false); }}>Previous</button>
-        <button className={button} disabled={index === interviewQuestions.length - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setChecked(false); }}>Next question</button>
-      </div>
-    </div>
-  </section>;
-}
-
-function Revision({ exportProgress }: { exportProgress: () => void }) {
+function Revision({ exportProgress, revisit }: { exportProgress: () => void; revisit: (id: string) => void }) {
   const { state, updateJsLearning } = useProgress();
   const [stuck, setStuck] = useState('');
   const [different, setDifferent] = useState('');
   const [fact, setFact] = useState('');
   const [confirm, setConfirm] = useState(false);
+  const [unit, setUnit] = useState(0);
   const learning = state.jsLearning ?? { statuses: {}, drafts: {}, revision: '', missed: [] };
   return <section className="space-y-4">
     <h2 className="text-2xl font-bold">Revision and numbers sheet</h2>
@@ -273,6 +173,29 @@ function Revision({ exportProgress }: { exportProgress: () => void }) {
       </label>
     </div>
     <div className="brutal-border space-y-2 bg-card p-4">
+      <h3 className="text-xl font-bold">Definitions and interview vocabulary</h3>
+      <select className={field} value={unit} onChange={(e) => setUnit(Number(e.target.value))}>
+        {deepUnits.map((u, i) => <option key={u.id} value={i}>{u.title}</option>)}
+      </select>
+      <dl className="space-y-2">{deepUnits[unit].terms.map(([term, definition]) => <div key={term}><dt className="font-bold">{term}</dt><dd className="text-sm">{definition}</dd></div>)}</dl>
+      <p><strong>Terminology pitfall</strong> · {deepUnits[unit].misuse}</p>
+      <details><summary className="cursor-pointer font-bold">Tricky output and implementation pattern</summary>
+        <pre className="mt-2 whitespace-pre-wrap bg-paper p-3 text-sm">{deepUnits[unit].predictions[7][0]}</pre>
+        <p className="text-sm">Output · {deepUnits[unit].predictions[7][1]}</p>
+        <p className="text-sm">{deepUnits[unit].predictions[7][2].join(' ')}</p>
+        <p className="text-sm">Practice pattern · {exercises.find((e) => e.id === deepUnits[unit].assignments[2])?.task}</p>
+      </details>
+    </div>
+    <div className="brutal-border space-y-2 bg-card p-4">
+      <h3 className="text-xl font-bold">Weak areas to revisit</h3>
+      {Object.entries(state.jsLearning?.weak ?? {}).filter(([, note]) => note.trim()).length
+        ? Object.entries(state.jsLearning?.weak ?? {}).filter(([, note]) => note.trim()).map(([id, note]) =>
+          <div key={id} className="flex flex-wrap items-center gap-2 border-b-2 border-ink py-2">
+            <span>{id} · {note}</span><button className={button} onClick={() => revisit(id)}>Revisit</button>
+          </div>)
+        : <p className="text-sm">Add a weak area using the manual controls on a topic or subject.</p>}
+    </div>
+    <div className="brutal-border space-y-2 bg-card p-4">
       <h3 className="text-xl font-bold">Common pitfalls</h3>
       <ul className="list-disc space-y-1 pl-5 text-sm">
         <li>Destructuring defaults apply to undefined, including missing properties.</li>
@@ -281,7 +204,7 @@ function Revision({ exportProgress }: { exportProgress: () => void }) {
         <li>Promise settlement includes fulfillment and rejection. Microtasks run at checkpoints.</li>
         <li>Module caching depends on the host and resolved module identity.</li>
       </ul>
-      <h3 className="text-xl font-bold">Missed questions</h3>
+      <h3 className="text-xl font-bold">Questions to review</h3>
       {learning.missed.length ? <ul className="list-disc space-y-1 pl-5 text-sm">{learning.missed.map((q) => <li key={q}>{q}</li>)}</ul> : <p className="text-sm">Missed predictions and interview questions will appear here.</p>}
     </div>
     <div className="flex flex-wrap gap-2">
@@ -289,8 +212,8 @@ function Revision({ exportProgress }: { exportProgress: () => void }) {
       <button className={button} onClick={() => setConfirm(!confirm)}>Reset JavaScript lab</button>
     </div>
     {confirm && <div className="border-[3px] border-ink bg-card p-4">
-      <p>Clear JavaScript topic statuses, drafts and revision notes?</p>
-      <button className={button} onClick={() => { updateJsLearning(() => ({ statuses: {}, drafts: {}, revision: '', missed: [] })); setConfirm(false); }}>Confirm reset</button>{' '}
+      <p>Clear JavaScript topic statuses, indicators, routine, drafts and revision notes?</p>
+      <button className={button} onClick={() => { updateJsLearning(emptyLearning); setConfirm(false); }}>Confirm reset</button>{' '}
       <button className={button} onClick={() => setConfirm(false)}>Cancel</button>
     </div>}
   </section>;

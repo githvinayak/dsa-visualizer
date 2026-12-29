@@ -42,6 +42,9 @@ export interface LabState {
     drafts: Record<string, string>;
     revision: string;
     missed: string[];
+    skills?: Record<string, string[]>;
+    weak?: Record<string, string>;
+    routine?: Record<string, string[]>;
   };
 }
 
@@ -55,7 +58,7 @@ export const DEFAULT_STATE: LabState = {
   reviews: {},
   mastery: {},
   runs: [],
-  jsLearning: { statuses: {}, drafts: {}, revision: '', missed: [] },
+  jsLearning: { statuses: {}, drafts: {}, revision: '', missed: [], skills: {}, weak: {}, routine: {} },
 };
 
 export const STORAGE_KEY = 'dsa-lab:state:v1';
@@ -137,6 +140,17 @@ export function sanitizeState(raw: unknown): LabState {
   const js = input.jsLearning;
   const statuses: Record<string, 'in-progress' | 'completed'> = {};
   const drafts: Record<string, string> = {};
+  const stringLists = (value: unknown): Record<string, string[]> => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    return Object.fromEntries(Object.entries(value).slice(0, 200).filter(([, list]) => Array.isArray(list))
+      .map(([key, list]) => [key, (list as unknown[]).filter((v): v is string => typeof v === 'string').slice(0, 20)]));
+  };
+  const weak: Record<string, string> = {};
+  if (js?.weak && typeof js.weak === 'object') {
+    for (const [key, value] of Object.entries(js.weak).slice(0, 100)) {
+      if (typeof value === 'string') weak[key] = value.slice(0, 1000);
+    }
+  }
   if (js && typeof js === 'object') {
     for (const [key, value] of Object.entries(js.statuses ?? {})) {
       if (value === 'in-progress' || value === 'completed') statuses[key] = value;
@@ -175,6 +189,9 @@ export function sanitizeState(raw: unknown): LabState {
       drafts,
       revision: typeof js?.revision === 'string' ? js.revision.slice(0, 20000) : '',
       missed: Array.isArray(js?.missed) ? js.missed.filter((v): v is string => typeof v === 'string').slice(-100) : [],
+      skills: stringLists(js?.skills),
+      weak,
+      routine: stringLists(js?.routine),
     },
   };
 }
