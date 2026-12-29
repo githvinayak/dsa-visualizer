@@ -1,0 +1,65 @@
+'use client';
+
+import { useState } from 'react';
+import { exercises } from '@/data/javascript/exercises';
+import { useProgress } from '@/lib/progress/progress-context';
+
+export const panelButton = 'btn min-h-[38px] px-3 py-1 text-sm';
+export const panelField = 'w-full border-[3px] border-ink bg-paper px-3 py-2 font-mono text-sm text-ink';
+
+export function ExercisePanel({ id }: { id: string }) {
+  const exercise = exercises.find((item) => item.id === id)!;
+  const { state, updateJsLearning } = useProgress();
+  const [hint, setHint] = useState(false);
+  const [solution, setSolution] = useState('');
+  const [result, setResult] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [checked, setChecked] = useState<number[]>([]);
+  const code = state.jsLearning?.drafts[id] ?? `${exercise.signature} {\n  // Write your implementation here.\n}\n`;
+
+  async function run() {
+    setBusy(true);
+    try {
+      const response = await fetch('/api/js-learning/check', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, code }),
+      });
+      const data = await response.json() as { error?: string; results?: { name: string; status: string; error?: string }[] };
+      setResult(data.error ?? data.results?.map((r) => `${r.name}: ${r.status}${r.error ? ` · ${r.error}` : ''}`).join('\n') ?? 'No results returned.');
+    } catch { setResult('Could not reach the test service. Try again.'); }
+    finally { setBusy(false); }
+  }
+
+  async function reveal() {
+    if (solution) { setSolution(''); return; }
+    try {
+      const response = await fetch('/api/js-learning/solution', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }),
+      });
+      const data = await response.json() as { solution?: string; error?: string };
+      setSolution(data.solution ?? data.error ?? 'Solution unavailable.');
+    } catch { setResult('Could not load the reference. Try again.'); }
+  }
+
+  return <section className="space-y-3 border-[3px] border-ink bg-card p-4">
+    <h3 className="text-xl font-bold">{exercise.title}</h3>
+    <p>{exercise.task}</p>
+    <ul className="space-y-1 text-sm">{exercise.checks.map((check, i) => <li key={check}>
+      {exercise.manual ? <label className="flex items-start gap-2"><input type="checkbox" checked={checked.includes(i)} onChange={() => setChecked(checked.includes(i) ? checked.filter((n) => n !== i) : [...checked, i])} />{check}</label> : <span>• {check}</span>}
+    </li>)}</ul>
+    <label className="block font-mono text-xs font-bold">Your implementation
+      <textarea spellCheck={false} className={`${panelField} mt-1 min-h-[180px] leading-relaxed`} value={code} onChange={(e) => {
+        const next = e.target.value.slice(0, 18000);
+        updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [id]: next } }));
+      }} />
+    </label>
+    <div className="flex flex-wrap gap-2">
+      {!exercise.manual && <button className={panelButton} disabled={busy} onClick={() => void run()}>{busy ? 'Running…' : 'Run checks'}</button>}
+      <button className={panelButton} onClick={() => setHint(!hint)}>{hint ? 'Hide hint' : 'Hint'}</button>
+      <button className={panelButton} onClick={() => void reveal()}>{solution ? 'Hide reference' : 'Request reference'}</button>
+    </div>
+    {exercise.manual && <p className="text-sm text-ink-soft">Run this utility in your browser or Node.js and check each scenario manually.</p>}
+    {hint && <p className="border-l-[3px] border-ink pl-3 text-sm">{exercise.hint}</p>}
+    {result && <pre role="status" className="whitespace-pre-wrap border-[3px] border-ink bg-paper p-3 text-sm">{result}</pre>}
+    {solution && <pre className="overflow-auto border-[3px] border-ink bg-paper p-3 text-sm">{solution}</pre>}
+  </section>;
+}
