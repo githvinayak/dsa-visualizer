@@ -29,6 +29,12 @@ export function unitDocument(unit: DeepUnit): TopicDocument {
   for (const [kind, source, output, explanation] of unit.examples) {
     blocks.push(heading(kind), code(source), text(`Output · ${output}\n${explanation}`));
   }
+  if (unit.environmentExamples?.length) {
+    blocks.push(heading('Environment examples'));
+    for (const [title, environment, source, explanation] of unit.environmentExamples) {
+      blocks.push(heading(title + ' · ' + environment), code(source), text(explanation));
+    }
+  }
   blocks.push(heading('Interview vocabulary'));
   for (const [term, definition] of unit.terms) blocks.push(text(`${term} · ${definition}`));
   blocks.push(text(`Distinction · ${unit.distinction}`), text(`Terminology correction · ${unit.misuse}`),

@@ -1,5 +1,18 @@
+import { topicTasks } from '../curriculum/tasks';
+
 /** Input contracts and boundaries for the current module's implementation tasks. */
 export const assignmentDetails: Record<string, [level: string, input: string, output: string, constraints: string, edge: string]> = {
+  ...Object.fromEntries(topicTasks.map(([index, , , task, checks]) => [
+    'lesson-' + index, ['Progressive practice', 'See the function contract below.', task,
+      'Preserve inputs unless the contract explicitly requires mutation.', checks[checks.length - 1]],
+  ])) as Record<string, [string, string, string, string, string]>,
+  curry: ['Intermediate', 'A function with a declared arity.', 'A function collecting arguments across calls.', 'Support batched arguments up to the declared arity.', 'Reuse a partial application.'],
+  compose: ['Intermediate', 'Unary functions.', 'A right-to-left composed function.', 'Return identity for no functions.', 'Check the order of three functions.'],
+  flatten: ['Intermediate', 'An array and optional depth.', 'A new flattened array.', 'Only descend into arrays to the requested depth.', 'Empty arrays and depth zero.'],
+  debounce: ['Advanced', 'A callback and delay.', 'A trailing wrapper with cancel.', 'Preserve receiver and latest arguments.', 'Cancel before the deadline.'],
+  throttle: ['Advanced', 'A callback, interval and options.', 'A rate-limited wrapper.', 'Support leading and trailing policies.', 'Test both policies independently.'],
+  retry: ['Advanced', 'An async operation and retry options.', 'The result or final rejection.', 'Bound retries and delay.', 'An exhausted operation propagates its error.'],
+  ttl: ['Advanced', 'A function and time to live.', 'A cache wrapper with invalidation.', 'Expire entries after the configured lifetime.', 'Recompute after expiration.'],
   'context-create': ['Beginner', 'A kind string, binding record, and optional outer context.', '{kind, bindings, outer}.', 'Keep record and outer references intact. Default outer to null.', 'A global context has no outer link.'],
   'context-resolve': ['Intermediate', 'A linked context and identifier name. Bindings have initialized and optional value fields.', 'A value, tdz or unresolved status object.', 'Search own bindings from inner to outer. An uninitialized binding stops lookup.', 'A local uninitialized x shadows an initialized outer x.'],
   'context-counter': ['Intermediate', 'A starting number.', 'A function returning the incremented number.', 'Use a closure. Each factory invocation owns its binding.', 'Two counters with the same start must remain independent.'],

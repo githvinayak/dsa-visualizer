@@ -1,5 +1,7 @@
+import { curriculumSolutions } from './curriculum-answers';
 /** Reference implementations are delivered only when explicitly requested. */
 export const solutions: Record<string, string> = {
+  ...curriculumSolutions,
   'context-create': 'function createContext(kind, bindings, outer = null) {\n  return { kind, bindings, outer };\n}',
   'context-resolve': 'function resolveBinding(context, name) {\n  for (let c = context; c; c = c.outer) {\n    if (Object.hasOwn(c.bindings, name)) {\n      const binding = c.bindings[name];\n      return binding.initialized ? { status: "value", value: binding.value } : { status: "tdz" };\n    }\n  }\n  return { status: "unresolved" };\n}',
   'context-counter': 'function makeCounter(start) {\n  let n = start;\n  return () => ++n;\n}',

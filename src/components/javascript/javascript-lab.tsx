@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { jsTopics } from '@/data/javascript/topics';
 import { deepUnits } from '@/data/javascript/deep';
 import { DeepModule, UnitWorkspace } from './deep-module';
-import { executionContext } from '@/data/javascript/deep/execution-context';
+import { curriculumUnits } from '@/data/javascript/curriculum';
 import { DailyRoutine, LearningControls, TopicStatus } from './learning-controls';
 import { emptyLearning } from '@/lib/javascript/learning-state';
 import { drillIds, exercises, labIds } from '@/data/javascript/exercises';
@@ -13,6 +13,7 @@ import { useProgress } from '@/lib/progress/progress-context';
 import { ExercisePanel, panelButton as button, panelField as field } from './exercise-panel';
 import { JsPlaygrounds } from './playground';
 import { TopicPdfButton } from './topic-pdf-button';
+import { CrossTopicRevision } from './cross-topic-revision';
 
 const tabs = ['Overview', 'Roadmap', 'Current module', 'Playgrounds', 'Coding lab', '90-minute drill', 'Interview', 'Revision'] as const;
 type Tab = typeof tabs[number];
@@ -91,18 +92,17 @@ export function JavaScriptLab() {
         <p className="font-mono text-xs uppercase">Topic {topic + 1} / 28</p>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="text-3xl font-bold">{jsTopics[topic].title}</h2>
-          {topic === 0 ? <TopicPdfButton unit={executionContext} /> : <TopicPdfButton topic={jsTopics[topic]} />}
+          <TopicPdfButton unit={curriculumUnits[topic]} />
         </div>
-        {topic === 0 ? <UnitWorkspace unit={executionContext} showDownload={false} /> : <>
-        <p>{jsTopics[topic].explanation}</p>
-        <div className="border-[3px] border-ink bg-paper p-3 font-mono text-sm">{jsTopics[topic].flow}</div>
-        <pre className="overflow-auto bg-paper p-3 text-sm">{jsTopics[topic].example}</pre>
-        <h3 className="text-xl font-bold">Interview vocabulary</h3><p>{jsTopics[topic].term}</p>
-        <button className={button} onClick={() => setTab('Interview')}>Practice this topic</button>
-        {[17, 23, 24].includes(topic)
-          ? <button className={button} onClick={() => { setDeepUnit(topic === 17 ? 2 : topic === 23 ? 4 : 3); setTab('Current module'); }}>Open related study material</button>
-          : <p className="border-l-[3px] border-ink pl-3 text-sm">Roadmap overview · Full teaching pack scheduled for Stage {Math.ceil((topic + 1) / 4) + 1}.</p>}
-        </>}
+        <TopicConnections index={topic} open={setTopic} />
+        <UnitWorkspace key={topic} unit={curriculumUnits[topic]} showDownload={false} />
+        {topic === 17 && <div className="flex flex-wrap gap-2">
+          {[['Destructuring practice', 0], ['Spread and rest practice', 1]] .map(([label, index]) =>
+            <button key={label} className={button} onClick={() => { setDeepUnit(Number(index)); setTab('Current module'); }}>{label}</button>)}
+        </div>}
+        {[17, 23, 24].includes(topic) && <button className={button} onClick={() => {
+          setDeepUnit(topic === 17 ? 2 : topic === 23 ? 4 : 3); setTab('Current module');
+        }}>Open related study material</button>}
         <TopicStatus index={topic} />
         <LearningControls id={`topic:${topic}`} />
       </article>
@@ -112,8 +112,19 @@ export function JavaScriptLab() {
     {tab === 'Coding lab' && <ExerciseCollection ids={labIds} />}
     {tab === '90-minute drill' && <Drill />}
     {tab === 'Interview' && <InterviewBank initialTopic={topic} />}
-    {tab === 'Revision' && <Revision exportProgress={exportProgress} revisit={revisit} />}
+    {tab === 'Revision' && <><CrossTopicRevision open={openTopic} /><Revision exportProgress={exportProgress} revisit={revisit} /></>}
   </div>;
+}
+
+function TopicConnections({ index, open }: { index: number; open: (index: number) => void }) {
+  const unit = curriculumUnits[index];
+  return <aside className="space-y-2 border-l-[3px] border-ink pl-3">
+    {([['Prerequisites', unit.dependencies ?? []], ['Related topics', unit.related ?? []]] as const).map(([label, links]) =>
+      links.length > 0 && <div key={label} className="flex flex-wrap items-center gap-2">
+        <span className="font-mono text-xs font-bold uppercase">{label}</span>
+        {links.map((i) => <button key={i} className={button} onClick={() => open(i)}>{jsTopics[i].title}</button>)}
+      </div>)}
+  </aside>;
 }
 
 function ExerciseCollection({ ids }: { ids: string[] }) {

@@ -13,7 +13,7 @@ export const modules: DeepUnit = {
     ['Basic', '// value.mjs\nexport const value=3;\n// main.mjs\nimport {value} from "./value.mjs";\nconsole.log(value);', '3', 'The named import refers to the exported value binding.'],
     ['Intermediate', '// format.mjs\nexport default function format(n){return "ID:"+n;}\n// main.mjs\nimport label from "./format.mjs";\nconsole.log(label(7));', 'ID:7', 'The default export can be imported under the local name label.'],
     ['Advanced', '// counter.mjs\nexport let count=0; export function inc(){count++;}\n// main.mjs\nimport {count,inc} from "./counter.mjs";\ninc(); console.log(count);', '1', 'The imported binding observes the update made by inc.'],
-    ['Real world', '// main.mjs\nconst {format}=await import("./format.mjs");\nconsole.log(format(4));\n// format.mjs exports function format(n){return "ID:"+n;}', 'ID:4', 'Dynamic import resolves to a namespace after loading and evaluation.'],
+    ['Real world', '// format.mjs\nexport function format(n){return "ID:"+n;}\n// main.mjs\nconst {format}=await import("./format.mjs");\nconsole.log(format(4));', 'ID:4', 'Dynamic import resolves to a namespace after loading and evaluation.'],
     ['Interview trap', '// value.cjs\nexports.n=1; exports={n:2};\n// main.cjs\nconst value=require("./value.cjs"); console.log(value.n);', '1', 'Reassigning the local exports variable does not replace module.exports.'],
   ],
   terms: [

@@ -7,8 +7,8 @@ import { useProgress } from '@/lib/progress/progress-context';
 export const panelButton = 'btn min-h-[38px] px-3 py-1 text-sm';
 export const panelField = 'w-full border-[3px] border-ink bg-paper px-3 py-2 font-mono text-sm text-ink';
 
-export function ExercisePanel({ id, initialCode, draftKey, onAttempt }: {
-  id: string; initialCode?: string; draftKey?: string; onAttempt?: () => void;
+export function ExercisePanel({ id, initialCode, draftKey, onAttempt, requireReview = false }: {
+  id: string; initialCode?: string; draftKey?: string; onAttempt?: () => void; requireReview?: boolean;
 }) {
   const exercise = exercises.find((item) => item.id === id)!;
   const { state, updateJsLearning } = useProgress();
@@ -72,6 +72,13 @@ export function ExercisePanel({ id, initialCode, draftKey, onAttempt }: {
     {!attempted && <p className="text-xs text-ink-soft">Attempt the exercise before requesting the reference.</p>}
     {hint && <p className="border-l-[3px] border-ink pl-3 text-sm">{exercise.hint}</p>}
     {result && <pre role="status" className="whitespace-pre-wrap border-[3px] border-ink bg-paper p-3 text-sm">{result}</pre>}
+    {requireReview && <label className="block font-bold">Implementation review
+      <span className="block text-sm font-normal">Record edge cases and tests, time and space complexity where relevant, and one trade-off.</span>
+      <textarea className={panelField} value={state.jsLearning?.drafts['review:' + key] ?? ''} onChange={(e) => {
+        const review = e.target.value.slice(0, 3000);
+        updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, ['review:' + key]: review } }));
+      }} />
+    </label>}
     {solution && <pre className="overflow-auto border-[3px] border-ink bg-paper p-3 text-sm">{solution}</pre>}
   </section>;
 }

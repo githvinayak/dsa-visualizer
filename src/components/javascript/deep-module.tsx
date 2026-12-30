@@ -12,6 +12,8 @@ import { DailyRoutine, LearningControls } from './learning-controls';
 import { ContextSimulator } from './context-simulator';
 import { contextNotes } from '@/data/javascript/deep/context-notes';
 import { TopicPdfButton } from './topic-pdf-button';
+import { DiagramWalkthrough } from './diagram-walkthrough';
+import { EventFlowLab } from './event-flow-lab';
 
 const sections = ['Learn', 'Predict', 'Debug', 'Implement', 'Assess'] as const;
 
@@ -59,7 +61,8 @@ function Foundation({ unit }: { unit: DeepUnit }) {
     <h4 className="text-xl font-bold">Concept foundation</h4>
     {unit.foundation.map((p) => <p key={p}>{p}</p>)}
     <h4 className="text-xl font-bold">Execution diagram</h4>
-    <pre className="overflow-auto whitespace-pre-wrap border-[3px] border-ink bg-paper p-3 text-sm">{unit.diagram}</pre>
+    <DiagramWalkthrough key={unit.id} diagram={unit.diagram} />
+    {(unit.id === 'topic-14' || unit.id === 'topic-15') && <EventFlowLab />}
     {unit.id === 'execution-context' && <ContextSimulator />}
     {unit.id === 'execution-context' && <section className="space-y-2">
       <h4 className="text-xl font-bold">Execution environments in detail</h4>
@@ -76,6 +79,14 @@ function Foundation({ unit }: { unit: DeepUnit }) {
       <pre className="mt-3 overflow-auto text-sm">{code}</pre>
       <p className="mt-2 font-mono text-sm">Output · {output}</p><p className="mt-1 text-sm">{explanation}</p>
     </details>)}
+    {unit.environmentExamples && <section className="space-y-2">
+      <h4 className="text-xl font-bold">Environment examples</h4>
+      {unit.environmentExamples.map(([title, environment, code, explanation]) => <details key={title} className="border-2 border-ink bg-paper p-3">
+        <summary className="cursor-pointer font-bold">{title} · {environment}</summary>
+        <pre className="mt-3 overflow-auto text-sm">{code}</pre>
+        <p className="mt-2 text-sm">{explanation}</p>
+      </details>)}
+    </section>}
     <h4 className="text-xl font-bold">Interview vocabulary</h4>
     <dl className="space-y-2">{unit.terms.map(([term, definition]) => <div key={term}><dt className="font-bold">{term}</dt><dd className="text-sm">{definition}</dd></div>)}</dl>
     <p><strong>Distinction</strong> · {unit.distinction}</p>
@@ -135,13 +146,15 @@ function PredictionPractice({ unit }: { unit: DeepUnit }) {
 }
 
 function DebugPractice({ unit }: { unit: DeepUnit }) {
-  const { updateJsLearning } = useProgress();
+  const { state, updateJsLearning } = useProgress();
   const [index, setIndex] = useState(0);
   const [notes, setNotes] = useState(['', '', '']);
   const [submitted, setSubmitted] = useState(false);
   const [editing, setEditing] = useState(false);
   const [tested, setTested] = useState(false);
   const [code, symptom, mechanism, fix] = unit.bugs[index];
+  const draftKey = 'debug-review:' + unit.id + ':' + index;
+  const correction = state.jsLearning?.drafts[draftKey] ?? '';
   return <div className="space-y-3">
     <h4 className="text-xl font-bold">Debugging · {index + 1} / {unit.bugs.length}</h4>
     <pre className="overflow-auto border-[3px] border-ink bg-paper p-3 text-sm">{code}</pre>
@@ -152,7 +165,19 @@ function DebugPractice({ unit }: { unit: DeepUnit }) {
       <button className={button} disabled={notes.some((n) => !n.trim())} onClick={() => setEditing(true)}>Edit and test correction</button>
       {editing && <ExercisePanel key={index} id={unit.bugAssignments[index]} initialCode={code} draftKey={`bug:${unit.id}:${index}`} onAttempt={() => setTested(true)} />}
     </>}
-    <button className={button} disabled={notes.some((n) => !n.trim()) || (Boolean(unit.bugAssignments) && !tested)} onClick={() => setSubmitted(true)}>Compare diagnosis</button>
+    {!unit.bugAssignments && <div className="space-y-2">
+      <label className="block font-bold">Corrected code
+        <textarea spellCheck={false} className={field} value={correction} onChange={(e) => {
+          const value = e.target.value.slice(0, 18000);
+          updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: value } }));
+          setTested(false); setSubmitted(false);
+        }} />
+      </label>
+      <p className="text-sm">Run the corrected snippet in the appropriate JavaScript environment and check the observed behavior, including an edge case.</p>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={tested}
+        disabled={!correction.trim() || correction.trim() === code.trim()} onChange={(e) => setTested(e.target.checked)} />I tested my correction</label>
+    </div>}
+    <button className={button} disabled={notes.some((n) => !n.trim()) || !tested} onClick={() => setSubmitted(true)}>Compare diagnosis</button>
     {submitted && <div className="space-y-1 border-l-[3px] border-ink pl-3"><p><strong>Symptom</strong> · {symptom}</p><p><strong>Mechanism</strong> · {mechanism}</p><p><strong>Correction</strong> · {fix}</p></div>}
     {submitted && <button className={button} onClick={() => recordReview(`${unit.title} · Debug: ${code}`, updateJsLearning)}>Add to revision</button>}
     <button className={button} disabled={!submitted || index === unit.bugs.length - 1} onClick={() => { setIndex(index + 1); setNotes(['', '', '']); setSubmitted(false); setEditing(false); setTested(false); }}>Next bug</button>
@@ -169,7 +194,7 @@ function Assignments({ unit }: { unit: DeepUnit }) {
       <p><strong>Input</strong> · {input}</p><p><strong>Expected output</strong> · {output}</p>
       <p><strong>Constraints</strong> · {constraints}</p><p><strong>Edge case</strong> · {edge}</p>
     </div>
-    <ExercisePanel key={id} id={id} />
+    <ExercisePanel key={id} id={id} requireReview />
   </div>;
 }
 
@@ -194,10 +219,10 @@ export function Assessment({ unit }: { unit: DeepUnit }) {
     {submitted && <div className="space-y-3 border-l-[3px] border-ink pl-3">
       <p><strong>Model explanation</strong> · {model}</p>
       {cautions.map((c) => <p key={c} className="text-sm"><strong>Terminology check</strong> · {c}</p>)}
-      <p className="text-sm">Terminology review · {terms.length - missing.length}/{terms.length} cues found. {missing.length ? `Review: ${missing.join(', ')}.` : 'Compare the mechanism with the model.'} This text check cannot establish correctness.</p>
+      <p className="text-sm">{terms.length ? `Terminology review · ${terms.length - missing.length}/${terms.length} cues found.` : 'Compare your mechanism with the model.'} {missing.length > 0 && `Review: ${missing.join(', ')}.`} This text check cannot establish correctness.</p>
       <p className="font-bold">Rate your explanation against the model</p>
       {rubric.map((r) => <label key={r} className="flex gap-2"><input type="checkbox" checked={ratings.includes(r)} onChange={() => setRatings(ratings.includes(r) ? ratings.filter((v) => v !== r) : [...ratings, r])} />{r}</label>)}
-      <p className="text-sm">Follow-up · Explain {terms[0]} using a new example and describe what changes at runtime.</p>
+      <p className="text-sm">Follow-up · Explain {terms[0] ?? 'the mechanism'} using a new example and describe what changes at runtime.</p>
       <button className={button} onClick={() => recordReview(`${unit.title} · ${prompt}`, updateJsLearning)}>Mark for revision</button>
     </div>}
     <button className={button} disabled={!submitted || index === unit.assessment.length - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setSubmitted(false); setRatings([]); }}>Next question</button>

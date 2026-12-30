@@ -1,5 +1,7 @@
+import { curriculumChecks } from './curriculum-answers';
 /** Server-side checks for the JavaScript learning lab. */
 export const exerciseChecks: Record<string, string[]> = {
+  ...curriculumChecks,
   'context-create': ['(() => {const b={}, c=createContext("global",b); return c.kind==="global" && c.bindings===b && c.outer===null;})()', '(() => {const p=createContext("global",{}), c=createContext("function",{},p); return c.outer===p;})()'],
   'context-resolve': ['(() => {const p={bindings:{x:{initialized:true,value:3}},outer:null}; const c={bindings:{},outer:p}; const r=resolveBinding(c,"x"); return r.status==="value" && r.value===3;})()', '(() => {const p={bindings:{x:{initialized:true,value:3}},outer:null}; const c={bindings:{x:{initialized:false}},outer:p}; return resolveBinding(c,"x").status==="tdz";})()', 'resolveBinding({bindings:{},outer:null},"x").status === "unresolved"'],
   'context-counter': ['(() => {const a=makeCounter(0), b=makeCounter(0); return a()===1 && a()===2 && b()===1;})()', 'makeCounter(-2)() === -1'],

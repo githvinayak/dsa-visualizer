@@ -8,6 +8,7 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "check:js-learning": "node --experimental-vm-modules scripts/check-js-learning.cjs",
+    "check:curriculum": "node --experimental-vm-modules scripts/check-curriculum.cjs",
     "check:debug": "bun scripts/check-debug.ts",
     "import:problems": "bun scripts/import-problems.ts"
   },

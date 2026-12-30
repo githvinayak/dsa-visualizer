@@ -40,5 +40,6 @@ export function timingTrace(times: number[], wait: number, mode: 'debounce' | 't
 }
 
 export function matchesPrediction(answer: string, expected: string): boolean {
-  return answer.trim().replace(/\s+/g, ' ') === expected;
+  const normalize = (value: string) => value.trim().replace(/\s+/g, ' ');
+  return normalize(answer) === normalize(expected);
 }

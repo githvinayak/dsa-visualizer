@@ -1,4 +1,5 @@
 import { executionExercises } from './execution-exercises';
+import { curriculumExercises } from './curriculum/tasks';
 
 export interface JsExercise {
   id: string;
@@ -13,6 +14,7 @@ export interface JsExercise {
 
 export const exercises: JsExercise[] = [
   ...executionExercises,
+  ...curriculumExercises,
   { id: 'spread-pick', title: 'Public profile', signature: 'function publicProfile(user)', task: 'Return a new object with every own enumerable field except password. Leave the input unchanged.', checks: ['{name:"Ada", password:"x"} → {name:"Ada"}', '{id:1} → {id:1}'], hint: 'Extract password and collect the remaining properties with object rest.' },
   { id: 'copy-update', title: 'Copy a changed path', signature: 'function setTheme(state, theme)', task: 'Return a new state and a new settings object with the requested theme. Preserve other fields and leave the input unchanged.', checks: ['Change settings.theme without mutating state', 'Preserve other settings and root properties'], hint: 'Spread both the root and the nested settings object.' },
   { id: 'module-cache', title: 'Cache a module factory', signature: 'function createMemoLoader(factory)', task: 'Return a function load(key) that calls factory(key) once per key and returns the same exported value on later calls, including undefined exports.', checks: ['Repeated key calls the factory once', 'Different keys have independent exports', 'Undefined exports are cached'], hint: 'Use Map.has rather than checking the truthiness of Map.get.' },

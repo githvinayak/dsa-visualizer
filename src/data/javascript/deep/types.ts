@@ -16,6 +16,9 @@ export interface DeepUnit {
   answerAdvanced?: string;
   predictionLevels?: string[];
   requireReasoning?: boolean;
+  dependencies?: number[];
+  related?: number[];
+  environmentExamples?: [title: string, environment: string, code: string, explanation: string][];
   reasoningTerms?: string[][];
   bugAssignments?: string[];
   predictions: PredictionCase[];
