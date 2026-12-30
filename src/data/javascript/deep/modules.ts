@@ -41,7 +41,7 @@ export const modules: DeepUnit = {
     ['// a.cjs\nexports={n:3};\n// main.cjs\nconsole.log(require("./a.cjs").n);', 'undefined', 'Rebinding exports does not change module.exports.', 'Assign module.exports={n:3} or set exports.n=3.'],
     ['// main.mjs\nconst mod=import("./a.mjs"); console.log(mod.n);', 'undefined', 'Dynamic import returns a promise, not the namespace.', 'Await the import before reading n.'],
   ],
-  assignments: ['modules', 'module-cache', 'module-cycle'],
+  assignments: ['modules', 'module-cache-observe', 'module-cycle-observe'],
   assessment: [
     ['What does a default import select?', 'The default export.', ['default']],
     ['What does dynamic import return?', 'A promise for a module namespace.', ['promise','namespace']],
