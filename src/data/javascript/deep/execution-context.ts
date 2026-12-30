@@ -68,7 +68,7 @@ export const executionContext: DeepUnit = {
     ['function instantiateBindings(declarations) {\n  return Object.fromEntries(declarations.map(d => [d.name, { initialized: true, value: d.value }]));\n}', 'Lexical bindings appear initialized too early', 'Declaration kinds have different initialization rules.', 'Initialize var to undefined and functions to their value. Leave let and const uninitialized.'],
     ['function traceContexts(events) {\n  return events.map(e => e.type === "enter" ? [e.name] : []);\n}', 'Nested frames disappear', 'Each event creates a fresh list, losing the active stack.', 'Maintain a stack and record a copy after each push or pop.'],
   ],
-  assignments: ['context-create','context-resolve','context-counter','context-bindings','context-trace'],
+  assignments: [],
   assessment: [
     ['What is an execution context?', 'Specification state used to evaluate code.', ['state','evaluat']],
     ['What is an environment record?', 'A record holding bindings and their resolution operations.', ['binding']],
