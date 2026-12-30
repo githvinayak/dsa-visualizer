@@ -76,8 +76,8 @@ async function main() {
   check(deepUnits.length, 5, 'subject count');
   check(topicBank.length, jsTopics.length, 'bank coverage');
   check(jsTopics.every((topic) => [1, 2, 3].includes(topic.priority) && topic.interviewFocus.length > 20), true, 'every topic has an interview priority and objective');
-  check(jsTopics.filter((topic) => topic.priority === 1).length, 15, 'core interview topic count');
-  check(jsTopics.filter((topic) => topic.priority === 2).length, 11, 'supporting topic count');
+  check(jsTopics.filter((topic) => topic.priority === 1).length, 16, 'core interview topic count');
+  check(jsTopics.filter((topic) => topic.priority === 2).length, 10, 'supporting topic count');
   check(jsTopics.filter((topic) => topic.priority === 3).length, 2, 'engineering context topic count');
   check(executionContext.examples.length, 13, 'context worked examples');
   check(executionContext.predictions.length, 12, 'context predictions');
