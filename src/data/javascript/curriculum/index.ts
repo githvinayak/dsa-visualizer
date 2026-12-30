@@ -176,7 +176,7 @@ function extendWorked(unit: DeepUnit, index: number): DeepUnit {
   return { ...unit, examples: [...unit.examples, ...introductoryWorked(index), ...additionalWorked(index)] };
 }
 byIndex.set(17, extendWorked(enrichExisting(copying, 17, [3, 21, 22], [7, 24], 'copy-update'), 17));
-byIndex.set(23, extendWorked(enrichExisting(modules, 23, [4, 5, 10], [11, 27], 'module-cache'), 23));
+byIndex.set(23, extendWorked(enrichExisting(modules, 23, [4, 5, 10], [11, 27], 'real Node.js module cache and cycle observation'), 23));
 byIndex.set(24, extendWorked(enrichExisting(collections, 24, [7, 17], [20, 21, 25], 'store'), 24));
 
 export const curriculumUnits: DeepUnit[] = jsTopics.map((_, i) => {
