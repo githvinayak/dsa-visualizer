@@ -177,21 +177,19 @@ function Revision({ exportProgress, revisit }: { exportProgress: () => void; rev
   const { state, updateJsLearning } = useProgress();
   const [stuck, setStuck] = useState('');
   const [different, setDifferent] = useState('');
-  const [fact, setFact] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [unit, setUnit] = useState(0);
   const learning = state.jsLearning ?? { statuses: {}, drafts: {}, revision: '', missed: [] };
   return <section className="space-y-4">
-    <h2 className="text-2xl font-bold">Revision and numbers sheet</h2>
+    <h2 className="text-2xl font-bold">Revision workspace</h2>
     <div className="brutal-border space-y-3 bg-card p-4">
       <h3 className="text-xl font-bold">Session review</h3>
       <input className={field} placeholder="Where did you get stuck?" value={stuck} onChange={(e) => setStuck(e.target.value)} />
       <input className={field} placeholder="What would you do differently?" value={different} onChange={(e) => setDifferent(e.target.value)} />
-      <input className={field} placeholder="One useful number, benchmark or technical fact" value={fact} onChange={(e) => setFact(e.target.value)} />
-      <button className={button} disabled={!stuck && !different && !fact} onClick={() => {
-        const entry = `\n${new Date().toLocaleDateString()}\nStuck: ${stuck}\nNext time: ${different}\nFact: ${fact}\n`;
+      <button className={button} disabled={!stuck && !different} onClick={() => {
+        const entry = `\n${new Date().toLocaleDateString()}\nStuck: ${stuck}\nNext time: ${different}\n`;
         updateJsLearning((current) => ({ ...current, revision: (current.revision + entry).slice(-20000) }));
-        setStuck(''); setDifferent(''); setFact('');
+        setStuck(''); setDifferent('');
       }}>Add session review</button>
       <label className="block font-bold">Editable revision notes
         <textarea className={`${field} mt-2 min-h-[200px]`} placeholder="Definitions, pitfalls, tricky outputs, implementation patterns and terminology" value={learning.revision}
