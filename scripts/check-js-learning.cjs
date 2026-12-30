@@ -73,7 +73,7 @@ async function runModules(code) {
 }
 
 async function main() {
-  check(deepUnits.length, 5, 'subject count');
+  check(deepUnits.length, 3, 'extended interview module count');
   check(topicBank.length, jsTopics.length, 'bank coverage');
   check(topicBank.every((bank) => bank.questions.some((question) => question.type === 'Predict output') && bank.questions.some((question) => question.type === 'Find the bug')), true, 'every topic has prediction and debugging practice');
   check(topicBank.every((bank) => bank.questions.some((question) => question.type === 'Write implementation') || [0,1,2,4,5,8,9,21,22].includes(jsTopics.findIndex((topic) => topic.title === bank.topic))), true, 'implementation is optional only for conceptual topics');
@@ -133,11 +133,12 @@ async function main() {
     }
   }
   for (const unit of deepUnits) {
-    check(unit.examples.length, 5, unit.id + ' examples');
+    check(unit.examples.length >= 5, true, unit.id + ' examples');
     check(unit.predictions.length, 8, unit.id + ' predictions');
-    check(unit.bugs.length, 3, unit.id + ' bugs');
+    check(unit.bugs.length >= 3, true, unit.id + ' bugs');
     check(unit.assignments.length, 3, unit.id + ' assignments');
-    check(unit.assessment.length, 15, unit.id + ' assessment');
+    check(unit.assessment.length, 6, unit.id + ' six competency assessments');
+    check(unit.assessment.map((item) => item[3]), ['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation', 'Debugging', 'Interview communication'], unit.id + ' competency labels');
     for (const id of unit.assignments) {
       assert.ok(assignmentDetails[id] && solutions[id] && (exerciseChecks[id] || id === 'modules'), id + ' missing assignment data');
       checks++;
