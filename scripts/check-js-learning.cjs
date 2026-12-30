@@ -82,7 +82,7 @@ async function main() {
   check(executionContext.examples.length, 13, 'context worked examples');
   check(executionContext.predictions.length, 12, 'context predictions');
   check(executionContext.bugs.length, 5, 'context debugging tasks');
-  check(executionContext.assignments.length, 5, 'context assignments');
+  check(executionContext.assignments.length, 0, 'no synthetic context implementation task');
   check(executionContext.assessment.length, 15, 'context assessments');
   check(executionContext.predictionLevels.filter((level) => level === 'Beginner').length, 3, 'beginner predictions');
   check(executionContext.predictionLevels.filter((level) => level === 'Intermediate').length, 4, 'intermediate predictions');
@@ -93,7 +93,6 @@ async function main() {
     assert.ok(assignmentDetails[id] && solutions[id] && exerciseChecks[id], id + ' missing context assignment');
     checks++;
   }
-  check(executionContext.bugAssignments, executionContext.assignments, 'context debug checks linked');
   const nested = contextTrace('nested', 4);
   const inner = nested.find((s) => s.action.startsWith('Read x locally'));
   check(inner.stack.length, 3, 'nested context stack');
@@ -111,8 +110,11 @@ async function main() {
   for (let i = 0; i < topicBank.length; i++) {
     const bank = topicBank[i];
     check(bank.topic, jsTopics[i].title, 'bank topic order');
-    check(bank.questions.length, 8, 'bank question types');
-    const prediction = bank.questions[1];
+    check(bank.questions.length >= 6 && bank.questions.length <= 7, true, 'topic-specific question count');
+    check(bank.questions.some((question) => question.type === 'MCQ'), false, 'no explanation-only MCQ');
+    const prediction = bank.questions.find((question) => question.type === 'Predict output');
+    assert.ok(prediction, bank.topic + ' missing output prediction');
+    checks++;
     const lines = [];
     if (i === 23) {
       check(await runModules(prediction.prompt), prediction.model.split(' · ')[0], bank.topic + ' prediction');
