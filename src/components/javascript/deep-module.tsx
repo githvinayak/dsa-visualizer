@@ -217,7 +217,15 @@ export function Assessment({ unit }: { unit: DeepUnit }) {
   const ratings = state.jsLearning?.skills?.[reviewId] ?? [];
   const missing = terms.filter((term) => !answer.toLowerCase().includes(term.toLowerCase()));
   const cautions = terminologyReview(answer);
-  const rubric = ['Accurate mechanism', 'Precise terminology', 'Correct edge cases', 'Evidence from a worked example', 'Clear trade-offs'];
+  const rubrics: Record<string, string[]> = {
+    'Conceptual understanding': ['Explains the governing rule', 'Separates mechanism from analogy', 'Identifies a misconception'],
+    'Technical terminology': ['Defines terms precisely', 'Distinguishes neighboring concepts', 'Uses terms consistently'],
+    'Output prediction': ['Predicts exact output', 'Traces evaluation order', 'Explains each relevant step'],
+    'Implementation': ['Meets the contract', 'States the invariant', 'Tests boundary cases'],
+    'Debugging': ['Identifies the failure', 'Explains the root cause', 'Proposes a minimal fix'],
+    'Interview communication': ['Starts with a direct definition', 'Explains the mechanism clearly', 'Gives a practical example or trade-off'],
+  };
+  const rubric = rubrics[category ?? 'Conceptual understanding'] ?? rubrics['Conceptual understanding'];
   return <div className="space-y-3">
     <h4 className="text-xl font-bold">{category ?? assessmentKind(index)} · {index + 1} / {unit.assessment.length}</h4>
     <p className="text-sm text-ink-soft">Write your answer before opening the model. The checklist is a self-review aid; it does not grade your answer or award mastery.</p>
