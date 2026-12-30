@@ -21,16 +21,19 @@ async function output(code) {
     setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, AbortController, structuredClone,
   }, { timeout: 1000 });
   await new Promise((resolve) => setTimeout(resolve, 35));
-  return lines.join('\n');
+  return lines.join('
+');
 }
 
 async function moduleOutput(code) {
   const files = {};
   let current;
-  for (const line of code.split('\n')) {
+  for (const line of code.split('
+')) {
     const match = line.match(/^\/\/ ([\w.-]+\.(?:mjs|cjs))\s*$/);
     if (match) { current = match[1]; files[current] = ''; }
-    else if (current) files[current] += line + '\n';
+    else if (current) files[current] += line + '
+';
   }
   const lines = [];
   const context = vm.createContext({ console: { log: (...args) => lines.push(args.map(String).join(' ')) } });
@@ -40,7 +43,8 @@ async function moduleOutput(code) {
     if (cjs.has(name)) return cjs.get(name).exports;
     const module = { exports: {} };
     cjs.set(name, module);
-    vm.runInContext('(function(module,exports,require){' + files[name] + '\n})', context)(module, module.exports, requireFile);
+    vm.runInContext('(function(module,exports,require){' + files[name] + '
+})', context)(module, module.exports, requireFile);
     return module.exports;
   }
   if (files['main.cjs']) requireFile('main.cjs');
@@ -63,7 +67,8 @@ async function moduleOutput(code) {
     await main.link((s) => getModule(s));
     await main.evaluate();
   }
-  return lines.join('\n');
+  return lines.join('
+');
 }
 
 async function main() {
@@ -73,7 +78,11 @@ async function main() {
     assert.ok(unit.foundation.length && unit.diagram && unit.examples.length > 0, 'lesson ' + i);
     assert.ok(unit.predictions.length > 0 && unit.bugs.length > 0, 'practice ' + i);
     assert.ok(Array.isArray(unit.assignments), 'assignments ' + i);
-    assert.equal(unit.assessment.length, 6, 'six competency assessments ' + i);\n    assert.deepEqual(unit.assessment.map((item) => item[3]), [\n      'Conceptual understanding', 'Technical terminology', 'Output prediction',\n      'Implementation', 'Debugging', 'Interview communication',\n    ], 'assessment competency coverage ' + i);
+    assert.equal(unit.assessment.length, 6, 'six competency assessments ' + i);
+    assert.deepEqual(unit.assessment.map((item) => item[3]), [
+      'Conceptual understanding', 'Technical terminology', 'Output prediction',
+      'Implementation', 'Debugging', 'Interview communication',
+    ], 'assessment competency coverage ' + i);
     for (const id of unit.assignments) {
       assert.ok(exercises.some((exercise) => exercise.id === id), 'exercise ' + id);
       assert.ok(assignmentDetails[id], 'contract ' + id);
@@ -138,16 +147,20 @@ async function main() {
   }
   for (const [id, checks] of Object.entries(curriculumChecks)) {
     for (const check of checks) {
-      try { assert.equal(await vm.runInNewContext(curriculumSolutions[id] + '\n(' + check + ')', {}, { timeout: 1000 }), true); }
+      try { assert.equal(await vm.runInNewContext(curriculumSolutions[id] + '
+(' + check + ')', {}, { timeout: 1000 }), true); }
       catch (error) { failures.push(id + ': ' + check + ': ' + error.message); }
     }
   }
-  const asyncTasks = vm.runInNewContext(curriculumSolutions['lesson-8'] + '\nrunInOrder');
+  const asyncTasks = vm.runInNewContext(curriculumSolutions['lesson-8'] + '
+runInOrder');
   assert.equal((await asyncTasks([async () => 1, async () => 2])).join(), '1,2');
   await assert.rejects(() => asyncTasks([async () => { throw Error('failed'); }]), /failed/);
-  const outcomes = vm.runInNewContext(curriculumSolutions['lesson-10'] + '\noutcomes');
+  const outcomes = vm.runInNewContext(curriculumSolutions['lesson-10'] + '
+outcomes');
   assert.equal((await outcomes([Promise.resolve(1), Promise.reject('x')])).map((x) => x.status).join(), 'fulfilled,rejected');
-  const together = vm.runInNewContext(curriculumSolutions['lesson-11'] + '\nloadTogether');
+  const together = vm.runInNewContext(curriculumSolutions['lesson-11'] + '
+loadTogether');
   assert.equal((await together([async () => 1, async () => 2])).join(), '1,2');
   await assert.rejects(() => together([async () => { throw Error('failed'); }]), /failed/);
   assert.deepEqual(failures, []);
