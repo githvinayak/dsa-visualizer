@@ -186,6 +186,10 @@ function DebugPractice({ unit }: { unit: DeepUnit }) {
 
 function Assignments({ unit }: { unit: DeepUnit }) {
   const [index, setIndex] = useState(0);
+  if (unit.assignments.length === 0) return <div className="space-y-2">
+    <h4 className="text-xl font-bold">No implementation task for this topic</h4>
+    <p>This topic is assessed through prediction, debugging and explanation. A hand-built simulator would not demonstrate the underlying JavaScript runtime mechanism.</p>
+  </div>;
   const id = unit.assignments[index];
   const [level, input, output, constraints, edge] = assignmentDetails[id];
   return <div className="space-y-3">
