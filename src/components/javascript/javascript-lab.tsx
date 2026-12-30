@@ -12,6 +12,7 @@ import { InterviewBank } from './interview-bank';
 import { useProgress } from '@/lib/progress/progress-context';
 import { ExercisePanel, panelButton as button, panelField as field } from './exercise-panel';
 import { JsPlaygrounds } from './playground';
+import { TopicPdfButton } from './topic-pdf-button';
 
 const tabs = ['Overview', 'Roadmap', 'Current module', 'Playgrounds', 'Coding lab', '90-minute drill', 'Interview', 'Revision'] as const;
 type Tab = typeof tabs[number];
@@ -88,8 +89,11 @@ export function JavaScriptLab() {
       </button>)}</div>
       <article className="brutal-border space-y-4 self-start bg-card p-5 shadow-brutal">
         <p className="font-mono text-xs uppercase">Topic {topic + 1} / 28</p>
-        <h2 className="text-3xl font-bold">{jsTopics[topic].title}</h2>
-        {topic === 0 ? <UnitWorkspace unit={executionContext} /> : <>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 className="text-3xl font-bold">{jsTopics[topic].title}</h2>
+          {topic === 0 ? <TopicPdfButton unit={executionContext} /> : <TopicPdfButton topic={jsTopics[topic]} />}
+        </div>
+        {topic === 0 ? <UnitWorkspace unit={executionContext} showDownload={false} /> : <>
         <p>{jsTopics[topic].explanation}</p>
         <div className="border-[3px] border-ink bg-paper p-3 font-mono text-sm">{jsTopics[topic].flow}</div>
         <pre className="overflow-auto bg-paper p-3 text-sm">{jsTopics[topic].example}</pre>

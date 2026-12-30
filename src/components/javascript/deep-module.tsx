@@ -11,6 +11,7 @@ import { ExercisePanel, panelButton as button, panelField as field } from './exe
 import { DailyRoutine, LearningControls } from './learning-controls';
 import { ContextSimulator } from './context-simulator';
 import { contextNotes } from '@/data/javascript/deep/context-notes';
+import { TopicPdfButton } from './topic-pdf-button';
 
 const sections = ['Learn', 'Predict', 'Debug', 'Implement', 'Assess'] as const;
 
@@ -30,7 +31,7 @@ export function DeepModule({ initialUnit = 0 }: { initialUnit?: number }) {
   </section>;
 }
 
-export function UnitWorkspace({ unit: item }: { unit: DeepUnit }) {
+export function UnitWorkspace({ unit: item, showDownload = true }: { unit: DeepUnit; showDownload?: boolean }) {
   const [section, setSection] = useState<typeof sections[number]>('Learn');
   return <section className="space-y-4">
     <nav aria-label="Subject activities" className="flex flex-wrap gap-2">{sections.map((s) =>
@@ -38,7 +39,10 @@ export function UnitWorkspace({ unit: item }: { unit: DeepUnit }) {
     )}</nav>
     <article className="brutal-border space-y-4 bg-card p-5 shadow-brutal">
       <p className="font-mono text-xs uppercase">{section}</p>
-      <h3 className="text-3xl font-bold">{item.title}</h3>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h3 className="text-3xl font-bold">{item.title}</h3>
+        {showDownload && <TopicPdfButton unit={item} />}
+      </div>
       <div key={`${item.id}-${section}`}>
         {section === 'Learn' && <Foundation unit={item} />}
         {section === 'Predict' && <PredictionPractice unit={item} />}
