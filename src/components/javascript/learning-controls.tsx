@@ -14,7 +14,7 @@ const skills = [
   'Debugging',
   'Interview communication',
 ];
-const routine = ['Learn · 30 min', 'Hands-on · 60 min', 'Recall · 30 min', 'Timed interview drill · 90 min'];
+const routine = ['Concept study and notes', 'Output prediction and tracing', 'Implementation or debugging', 'Interview explanation practice'];
 
 export function LearningControls({ id }: { id: string }) {
   const { state, updateJsLearning } = useProgress();
@@ -39,8 +39,8 @@ export function DailyRoutine() {
   const [day] = useState(() => todayISO());
   const selected = state.jsLearning?.routine?.[day] ?? [];
   return <section className="space-y-3 border-[3px] border-ink bg-card p-4">
-    <h3 className="text-xl font-bold">Daily routine · {day}</h3>
-    <p className="text-sm text-ink-soft">Use this as a record of deliberate practice, not as a completion target. Do the activities needed to close your current gaps.</p>
+    <h3 className="text-xl font-bold">Practice record · {day}</h3>
+    <p className="text-sm text-ink-soft">Record the practice you actually completed. There are no mandatory daily time quotas; prioritize the competency you need to improve.</p>
     <div className="grid gap-2 sm:grid-cols-2">{routine.map((activity) => <label key={activity} className="flex items-center gap-2">
       <input type="checkbox" checked={selected.includes(activity)} onChange={() => updateJsLearning((current) => toggleLearningItem(current, 'routine', day, activity))} />{activity}
     </label>)}</div>
