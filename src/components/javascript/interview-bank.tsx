@@ -7,8 +7,6 @@ import { panelButton as button, panelField as field } from './exercise-panel';
 import { matchesPrediction } from '@/lib/javascript/timing';
 import { terminologyReview } from '@/lib/javascript/terminology';
 
-const rubric = ['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation reasoning', 'Debugging accuracy', 'Interview communication'];
-
 export function InterviewBank({ initialTopic = 0 }: { initialTopic?: number }) {
   const [topic, setTopic] = useState(initialTopic);
   const [index, setIndex] = useState(0);
@@ -58,7 +56,7 @@ export function InterviewBank({ initialTopic = 0 }: { initialTopic?: number }) {
       </div>}
       <div className="flex gap-2">
         <button className={button} disabled={index === 0} onClick={() => { setIndex(index - 1); reset(); }}>Previous</button>
-        <button className={button} disabled={!submitted || index === 7} onClick={() => { setIndex(index + 1); reset(); }}>Next question</button>
+        <button className={button} disabled={!submitted || index === topicBank[topic].questions.length - 1} onClick={() => { setIndex(index + 1); reset(); }}>Next question</button>
       </div>
     </article>
   </section>;
