@@ -144,7 +144,7 @@ async function main() {
   }
   for (const unit of deepUnits) {
     check(unit.examples.length >= 5, true, unit.id + ' examples');
-    check(unit.predictions.length, 8, unit.id + ' predictions');
+    check(unit.predictions.length, 12, unit.id + ' predictions');
     check(unit.bugs.length >= 3, true, unit.id + ' bugs');
     check(unit.assignments.length, 3, unit.id + ' assignments');
     check(unit.assessment.length, 6, unit.id + ' six competency assessments');
