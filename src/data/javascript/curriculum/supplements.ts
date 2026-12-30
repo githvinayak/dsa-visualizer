@@ -2,18 +2,7 @@ import type { DeepUnit } from '../deep/types';
 
 type Addition = { foundation?: string[]; examples?: DeepUnit['examples']; environmentExamples?: DeepUnit['environmentExamples'] };
 export const topicAdditions: Record<number, Addition> = {
-  4: {
-    foundation: [
-      'Primitive values include undefined, null, booleans, numbers, bigints, strings and symbols. Objects and functions have identity. Assignment copies the value, including an object reference.',
-      'ToBoolean treats false, zero, negative zero, 0n, NaN, empty strings, null and undefined as falsy. Ordinary objects are truthy. Loose equality applies coercion rules; strict equality does not coerce operands.',
-      'A binding’s scope and a value’s type are separate concerns. Object.is differs from strict equality for NaN and signed zero. Browser document.all has a legacy falsy exception.'
-    ],
-    examples: [
-      ['Coercion', 'console.log(0==false,0===false);', 'true false', 'Loose equality converts the operands; strict equality preserves their types.'],
-      ['Falsy values', 'console.log(Boolean([]),Boolean(\"\"),Boolean(0));', 'true false false', 'An empty array is an object and is truthy.'],
-      ['Identity', 'console.log({}==={},Object.is(NaN,NaN),NaN===NaN);', 'false true false', 'Object identity and numeric equality have different rules.']
-    ],
-  },
+  4: {},
   7: {
     foundation: ['Optional chaining short-circuits on null or undefined. Nullish coalescing supplies a fallback only for nullish values. Logical assignment evaluates the right side only when its condition requires assignment.'],
     examples: [
@@ -64,6 +53,26 @@ export const topicAdditions: Record<number, Addition> = {
   22: {
     environmentExamples: [
       ['Process a stream', 'Node.js', 'import { createReadStream } from \"node:fs\";\nlet bytes = 0;\nfor await (const chunk of createReadStream(\"input.txt\")) {\n  bytes += chunk.length;\n}\nconsole.log(bytes);', 'The async iterator consumes Buffer chunks incrementally. Stream errors reject the iteration and the stream is closed on exit.']
+    ],
+  },
+  24: {
+    foundation: [
+      'Map and Set compare keys and values using SameValueZero. NaN matches NaN, and positive and negative zero are treated as equal. This differs from strict equality for NaN and from Object.is for signed zero.',
+      'Object keys are compared by identity, not by structural contents. Two separately created objects with the same properties are distinct keys. Choose a stable primitive key when value-based identity is required.'
+    ],
+    examples: [
+      ['Collection equality', 'console.log(NaN===NaN,Object.is(NaN,NaN),new Set([NaN,NaN]).size);', 'false true 1', 'Set uses SameValueZero, so the two NaN values collapse to one entry.'],
+      ['Object identity', 'const a={id:1},b={id:1};const m=new Map([[a,"A"]]);console.log(m.get(b),m.get(a));', 'undefined A', 'Map keys compare object identity, not object contents.']
+    ],
+  },
+  26: {
+    foundation: [
+      'JavaScript conditions apply ToBoolean coercion. Zero, negative zero, 0n, NaN, empty strings, null and undefined are falsy; ordinary objects, including empty arrays and objects, are truthy.',
+      'Numeric conversion is a separate operation. Number("") and Number(" ") produce zero, while Number("12px") produces NaN. Validate the input format before conversion when blank or partially numeric values are invalid.'
+    ],
+    examples: [
+      ['Truthiness', 'console.log(Boolean([]),Boolean({}),Boolean(""),Boolean(0));', 'true true false false', 'Empty arrays and objects are truthy; empty strings and zero are falsy.'],
+      ['Numeric conversion', 'console.log(Number(""),Number("  "),Number("12px"),Number.isFinite(Number("12px")));', '0 0 NaN false', 'Number converts blank strings to zero and rejects partially numeric text with NaN.']
     ],
   },
   23: {
