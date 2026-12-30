@@ -31,6 +31,9 @@ export const topicTasks: Task[] = [
   [27, 'Observe strict this binding', 'function strictReceiver()', 'Return the value of this from a plain function call made inside strict mode. The result must be undefined, not the global object.', ['A plain strict call returns undefined', 'The function contains its own strict directive', 'Calling it as an object method is not the same call form'], 'Put \'use strict\' at the start of the function body, then call it without a receiver.']
 ];
 
-export const curriculumExercises: JsExercise[] = topicTasks.map(([index, title, signature, task, checks, hint]) => ({
+const implementationTopics = new Set([3, 6, 7, 8, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27]);
+
+// Runtime simulators and synthetic event/GC models are deliberately not exposed as coding tasks.
+export const curriculumExercises: JsExercise[] = topicTasks.filter(([index]) => implementationTopics.has(index)).map(([index, title, signature, task, checks, hint]) => ({
   id: 'lesson-' + index, title, signature, task, checks, hint, manual: [8, 10, 11].includes(index),
 }));
