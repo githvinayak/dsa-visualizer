@@ -58,17 +58,52 @@ function fromSpec(spec: TopicSpec): DeepUnit {
   const predictions = spec.experiments.flatMap(([, , , , code, out, why, code2, out2, why2]) => [
     [code, out, [why]], [code2, out2, [why2]],
   ] as DeepUnit['predictions']);
+  const firstPrediction = predictions[0];
+  const firstBug = spec.diagnoses[0];
+  const firstTerm = vocabulary[spec.index][0];
+  const practical = practicalExamples(spec.index)[0];
+  const implementation = topicAssignments[spec.index]?.[0];
   const assessment: DeepUnit['assessment'] = [
-    ...spec.questions.map(([q, a]) => [q, a, [], 'Concept'] as DeepUnit['assessment'][number]),
-    ...spec.diagnoses.map(([code, symptom, mechanism, fix]) => [
-      'Diagnose this scenario: ' + code, symptom + '. ' + mechanism + ' ' + fix, [], 'Debugging',
-    ] as DeepUnit['assessment'][number]),
-    ...spec.experiments.slice(0, 3).map(([name, code, , explanation]) => [
-      'Explain the mechanism in the ' + name.toLowerCase() + ' example: ' + code, explanation, [], 'Mechanism',
-    ] as DeepUnit['assessment'][number]),
-    ...practicalExamples(spec.index).map(([name, code, , explanation]) => [
-      'Explain the design and trade-offs in ' + name + ': ' + code, explanation, [], 'Application',
-    ] as DeepUnit['assessment'][number]),
+    [
+      `Explain the central mechanism behind ${title}. What rules determine its behavior, and what common misconception should an interviewer expect you to correct?`,
+      `${spec.foundation.join(' ')} ${spec.questions[0][1]}`,
+      [],
+      'Conceptual understanding',
+    ],
+    [
+      `Define ${firstTerm[0]} accurately and distinguish it from a related JavaScript concept.`,
+      `${firstTerm[1]} ${spec.questions[1][1]}`,
+      [],
+      'Technical terminology',
+    ],
+    [
+      `Predict the exact output, then trace the relevant steps: ${firstPrediction[0]}`,
+      `Expected output: ${firstPrediction[1]}. ${firstPrediction[2].join(' ')}`,
+      [],
+      'Output prediction',
+    ],
+    [
+      implementation
+        ? `Implement a solution for the ${title} topic using the related coding task “${implementation}”. Explain the invariants and test at least one boundary case.`
+        : `Create a minimal JavaScript example that demonstrates ${title}. Explain why a hand-built simulator would or would not represent the real language or host behavior.`,
+      implementation
+        ? `Use the dedicated implementation task “${implementation}”. A valid solution must work for normal and boundary inputs; explain the invariant rather than copying a memorized pattern.`
+        : `Use a real JavaScript example and explain the actual runtime or host mechanism. Do not replace it with an invented runtime simulator.`,
+      [],
+      'Implementation',
+    ],
+    [
+      `Diagnose this failure: ${firstBug[0]} Identify the symptom, explain the cause, and give a correction.`,
+      `${firstBug[1]}. ${firstBug[2]} ${firstBug[3]}`,
+      [],
+      'Debugging',
+    ],
+    [
+      `Give a concise interview answer for ${title}. Explain the mechanism, use precise terminology, and include one practical consequence or trade-off.`,
+      `${spec.foundation.join(' ')} ${spec.questions[0][1]}`,
+      [],
+      'Interview communication',
+    ],
   ];
   const levels = predictions.map((_, i) => i < 3 ? 'Beginner' : i < 7 ? 'Intermediate' : 'Advanced');
   return {
