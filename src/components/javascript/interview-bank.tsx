@@ -6,6 +6,7 @@ import { useProgress } from '@/lib/progress/progress-context';
 import { panelButton as button, panelField as field } from './exercise-panel';
 import { matchesPrediction } from '@/lib/javascript/timing';
 import { terminologyReview } from '@/lib/javascript/terminology';
+import { toggleLearningItem } from '@/lib/javascript/learning-state';
 
 export function InterviewBank({ initialTopic = 0 }: { initialTopic?: number }) {
   const [topic, setTopic] = useState(initialTopic);
@@ -13,11 +14,12 @@ export function InterviewBank({ initialTopic = 0 }: { initialTopic?: number }) {
   const [prediction, setPrediction] = useState('');
   const [explanation, setExplanation] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [ratings, setRatings] = useState<string[]>([]);
-  const { updateJsLearning } = useProgress();
+  const { state, updateJsLearning } = useProgress();
+  const reviewId = `interview:${topicBank[topic].topic}`;
+  const ratings = state.jsLearning?.skills?.[reviewId] ?? [];
   const question = topicBank[topic].questions[index];
   const cautions = terminologyReview(explanation);
-  function reset() { setPrediction(''); setExplanation(''); setSubmitted(false); setRatings([]); }
+  function reset() { setPrediction(''); setExplanation(''); setSubmitted(false); }
   return <section className="space-y-4">
     <h2 className="text-2xl font-bold">Interview question bank</h2>
     <label className="block font-bold">Roadmap topic
@@ -48,7 +50,7 @@ export function InterviewBank({ initialTopic = 0 }: { initialTopic?: number }) {
         <p><strong>Model and reasoning</strong> · {question.model}</p>
         {cautions.map((c) => <p key={c} className="text-sm"><strong>Terminology check</strong> · {c}</p>)}
         <p className="text-sm">Compare your explanation with the mechanism. A correct choice or output alone does not establish understanding; these checks are for self-review, not automated grading.</p>
-        {['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation reasoning', 'Debugging accuracy', 'Interview communication'].map((r) => <label key={r} className="flex gap-2"><input type="checkbox" checked={ratings.includes(r)} onChange={() => setRatings(ratings.includes(r) ? ratings.filter((v) => v !== r) : [...ratings, r])} />{r}</label>)}
+        {['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation reasoning', 'Debugging accuracy', 'Interview communication'].map((r) => <label key={r} className="flex gap-2"><input type="checkbox" checked={ratings.includes(r)} onChange={() => updateJsLearning((current) => toggleLearningItem(current, 'skills', reviewId, r))} />{r}</label>)}
         <p className="text-sm">Follow-up · {topicBank[topic].questions[(index + 1) % topicBank[topic].questions.length].prompt}</p>
         <button className={button} onClick={() => updateJsLearning((current) => ({
           ...current, missed: [...new Set([...current.missed, `${topicBank[topic].topic} · ${question.prompt}`])].slice(-100),
