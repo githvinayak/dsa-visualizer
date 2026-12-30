@@ -142,17 +142,14 @@ async function main() {
   }
   for (const [id, checks] of Object.entries(curriculumChecks)) {
     for (const check of checks) {
-      try { assert.equal(await vm.runInNewContext(curriculumSolutions[id] + '
-(' + check + ')', {}, { timeout: 1000 }), true); }
+      try { assert.equal(await vm.runInNewContext(curriculumSolutions[id] + '\n(' + check + ')', {}, { timeout: 1000 }), true); }
       catch (error) { failures.push(id + ': ' + check + ': ' + error.message); }
     }
   }
-  const asyncTasks = vm.runInNewContext(curriculumSolutions['lesson-8'] + '
-runInOrder');
+  const asyncTasks = vm.runInNewContext(curriculumSolutions['lesson-8'] + '\nrunInOrder');
   assert.equal((await asyncTasks([async () => 1, async () => 2])).join(), '1,2');
   await assert.rejects(() => asyncTasks([async () => { throw Error('failed'); }]), /failed/);
-  const outcomes = vm.runInNewContext(curriculumSolutions['lesson-10'] + '
-outcomes');
+  const outcomes = vm.runInNewContext(curriculumSolutions['lesson-10'] + '\noutcomes');
   assert.equal((await outcomes([Promise.resolve(1), Promise.reject('x')])).map((x) => x.status).join(), 'fulfilled,rejected');
   const together = vm.runInNewContext(curriculumSolutions['lesson-11'] + '
 loadTogether');
