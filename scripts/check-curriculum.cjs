@@ -21,19 +21,16 @@ async function output(code) {
     setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, AbortController, structuredClone,
   }, { timeout: 1000 });
   await new Promise((resolve) => setTimeout(resolve, 35));
-  return lines.join('
-');
+  return lines.join('\n');
 }
 
 async function moduleOutput(code) {
   const files = {};
   let current;
-  for (const line of code.split('
-')) {
+  for (const line of code.split('\n')) {
     const match = line.match(/^\/\/ ([\w.-]+\.(?:mjs|cjs))\s*$/);
     if (match) { current = match[1]; files[current] = ''; }
-    else if (current) files[current] += line + '
-';
+    else if (current) files[current] += line + '\n';
   }
   const lines = [];
   const context = vm.createContext({ console: { log: (...args) => lines.push(args.map(String).join(' ')) } });
@@ -67,8 +64,7 @@ async function moduleOutput(code) {
     await main.link((s) => getModule(s));
     await main.evaluate();
   }
-  return lines.join('
-');
+  return lines.join('\n');
 }
 
 async function main() {
