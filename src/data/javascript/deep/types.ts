@@ -25,7 +25,7 @@ export interface DeepUnit {
   bugs: BugCase[];
   assignments: string[];
   /** Five recall, five interview, three mechanism and two application prompts, in that order. */
-  assessment: [prompt: string, model: string, terms: string[]][];
+  assessment: [prompt: string, model: string, terms: string[], category?: 'Concept' | 'Mechanism' | 'Debugging' | 'Application'][];
 }
 
 export const assessmentKinds = ['Recall', 'Interview', 'Mechanism', 'Application'] as const;
