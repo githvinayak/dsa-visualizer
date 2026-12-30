@@ -40,7 +40,7 @@ export function JavaScriptLab() {
   function exportProgress() {
     const payload = {
       topics: jsTopics.map((t, i) => ({ title: t.title, status: status(i) })),
-      revision: learning.revision, missed: learning.missed, skills: state.jsLearning?.skills ?? {}, weak: state.jsLearning?.weak ?? {}, routine: state.jsLearning?.routine ?? {},
+      revision: learning.revision, missed: learning.missed, drafts: state.jsLearning?.drafts ?? {}, skills: state.jsLearning?.skills ?? {}, weak: state.jsLearning?.weak ?? {}, routine: state.jsLearning?.routine ?? {},
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = 'javascript-learning-progress.json'; a.click();
