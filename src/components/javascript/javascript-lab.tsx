@@ -71,8 +71,8 @@ export function JavaScriptLab() {
           <p className="my-2">Start with the execution-context mechanism, real JavaScript traces and interview-focused debugging.</p>
           <button className={button} onClick={() => openTopic(0)}>Open Topic 1</button>
         </article>
-        <article className="brutal-border bg-yellow p-4 text-[#171717] shadow-brutal"><h2 className="text-2xl font-bold">Current module</h2>
-          <p className="my-2">Destructuring → Spread/Rest → Copying → Map/Set → Modules</p>
+        <article className="brutal-border bg-yellow p-4 text-[#171717] shadow-brutal"><h2 className="text-2xl font-bold">Extended interview practice</h2>
+          <p className="my-2">Copying and references → Collections → ES Modules and CommonJS</p>
           <button className={button} onClick={() => setTab('Current module')}>Open lessons</button>
         </article>
         <article className="brutal-border bg-card p-4 shadow-brutal"><h2 className="text-2xl font-bold">Next roadmap topic</h2>
