@@ -18,6 +18,9 @@ const { jsTopics } = require('../src/data/javascript/topics.ts');
 const { sanitizeState } = require('../src/lib/progress/types.ts');
 const { timingTrace, matchesPrediction } = require('../src/lib/javascript/timing.ts');
 const { emptyLearning, setLearningStatus, toggleLearningItem } = require('../src/lib/javascript/learning-state.ts');
+const { executionContext } = require('../src/data/javascript/deep/execution-context.ts');
+const { contextNotes } = require('../src/data/javascript/deep/context-notes.ts');
+const { contextTrace, lookupContext } = require('../src/lib/javascript/context-simulation.ts');
 let checks = 0;
 function check(actual, expected, label) { assert.deepEqual(actual, expected, label); checks++; }
 
@@ -72,6 +75,35 @@ async function runModules(code) {
 async function main() {
   check(deepUnits.length, 5, 'subject count');
   check(topicBank.length, jsTopics.length, 'bank coverage');
+  check(executionContext.examples.length, 13, 'context worked examples');
+  check(executionContext.predictions.length, 12, 'context predictions');
+  check(executionContext.bugs.length, 5, 'context debugging tasks');
+  check(executionContext.assignments.length, 5, 'context assignments');
+  check(executionContext.assessment.length, 15, 'context assessments');
+  check(executionContext.predictionLevels.filter((level) => level === 'Beginner').length, 3, 'beginner predictions');
+  check(executionContext.predictionLevels.filter((level) => level === 'Intermediate').length, 4, 'intermediate predictions');
+  check(executionContext.predictionLevels.filter((level) => level === 'Advanced').length, 5, 'advanced predictions');
+  for (const [kind, code, output] of executionContext.examples) check(runScript(code), output, 'context example ' + kind);
+  for (const [code, output] of executionContext.predictions) check(runScript(code), output, 'context prediction ' + code);
+  for (const id of executionContext.assignments) {
+    assert.ok(assignmentDetails[id] && solutions[id] && exerciseChecks[id], id + ' missing context assignment');
+    checks++;
+  }
+  check(executionContext.bugAssignments, executionContext.assignments, 'context debug checks linked');
+  const nested = contextTrace('nested', 4);
+  const inner = nested.find((s) => s.action.startsWith('Read x locally'));
+  check(inner.stack.length, 3, 'nested context stack');
+  check(lookupContext(inner, 'n'), ['inner #2: not found', 'outer #1: 4'], 'lexical lookup');
+  const recursive = contextTrace('recursive', 4);
+  check(Math.max(...recursive.map((s) => s.stack.length)), 5, 'recursive frames');
+  check(recursive[recursive.length - 1].stack, [0], 'recursive unwind');
+  const closure = contextTrace('closure', 2).find((s) => s.action.startsWith('Update n'));
+  check(lookupContext(closure, 'n'), ['counter #2: not found', 'makeCounter #1: 3'], 'retained closure');
+  const bindings = contextTrace('bindings').find((s) => s.action.startsWith('Declaration instantiation'));
+  check(lookupContext(bindings, 'x'), ['inspect #1: uninitialized (TDZ)'], 'lexical TDZ');
+  for (const note of contextNotes.filter((n) => n.code && !n.code.includes('example.cjs'))) {
+    check(runScript(note.code), note.output, 'context note ' + note.title);
+  }
   for (let i = 0; i < topicBank.length; i++) {
     const bank = topicBank[i];
     check(bank.topic, jsTopics[i].title, 'bank topic order');

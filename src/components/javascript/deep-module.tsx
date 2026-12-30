@@ -9,26 +9,35 @@ import { matchesPrediction } from '@/lib/javascript/timing';
 import { terminologyReview } from '@/lib/javascript/terminology';
 import { ExercisePanel, panelButton as button, panelField as field } from './exercise-panel';
 import { DailyRoutine, LearningControls } from './learning-controls';
+import { ContextSimulator } from './context-simulator';
+import { contextNotes } from '@/data/javascript/deep/context-notes';
 
 const sections = ['Learn', 'Predict', 'Debug', 'Implement', 'Assess'] as const;
 
 export function DeepModule({ initialUnit = 0 }: { initialUnit?: number }) {
   const [unit, setUnit] = useState(initialUnit);
-  const [section, setSection] = useState<typeof sections[number]>('Learn');
   const item = deepUnits[unit];
   return <section className="space-y-4">
     <h2 className="text-2xl font-bold">Current module</h2>
     <DailyRoutine />
     <label className="block font-bold">Subject
-      <select className={`${field} mt-1`} value={unit} onChange={(e) => { setUnit(Number(e.target.value)); setSection('Learn'); }}>
+      <select className={`${field} mt-1`} value={unit} onChange={(e) => setUnit(Number(e.target.value))}>
         {deepUnits.map((u, i) => <option key={u.id} value={i}>{i + 1}. {u.title}</option>)}
       </select>
     </label>
+    <UnitWorkspace key={item.id} unit={item} />
+    <LearningControls id={`module:${item.id}`} />
+  </section>;
+}
+
+export function UnitWorkspace({ unit: item }: { unit: DeepUnit }) {
+  const [section, setSection] = useState<typeof sections[number]>('Learn');
+  return <section className="space-y-4">
     <nav aria-label="Subject activities" className="flex flex-wrap gap-2">{sections.map((s) =>
       <button key={s} className={`${button} ${section === s ? 'bg-yellow' : ''}`} onClick={() => setSection(s)}>{s}</button>
     )}</nav>
     <article className="brutal-border space-y-4 bg-card p-5 shadow-brutal">
-      <p className="font-mono text-xs uppercase">Subject {unit + 1} / {deepUnits.length} · {section}</p>
+      <p className="font-mono text-xs uppercase">{section}</p>
       <h3 className="text-3xl font-bold">{item.title}</h3>
       <div key={`${item.id}-${section}`}>
         {section === 'Learn' && <Foundation unit={item} />}
@@ -38,7 +47,6 @@ export function DeepModule({ initialUnit = 0 }: { initialUnit?: number }) {
         {section === 'Assess' && <Assessment unit={item} />}
       </div>
     </article>
-    <LearningControls id={`module:${item.id}`} />
   </section>;
 }
 
@@ -48,6 +56,16 @@ function Foundation({ unit }: { unit: DeepUnit }) {
     {unit.foundation.map((p) => <p key={p}>{p}</p>)}
     <h4 className="text-xl font-bold">Execution diagram</h4>
     <pre className="overflow-auto whitespace-pre-wrap border-[3px] border-ink bg-paper p-3 text-sm">{unit.diagram}</pre>
+    {unit.id === 'execution-context' && <ContextSimulator />}
+    {unit.id === 'execution-context' && <section className="space-y-2">
+      <h4 className="text-xl font-bold">Execution environments in detail</h4>
+      {contextNotes.map((note) => <details key={note.title} className="border-2 border-ink bg-paper p-3">
+        <summary className="cursor-pointer font-bold">{note.title}</summary>
+        <p className="mt-2">{note.text}</p>
+        {note.code && <><pre className="mt-2 overflow-auto text-sm">{note.code}</pre>
+          <p className="whitespace-pre-wrap font-mono text-sm">Output · {note.output}</p><p className="text-sm">{note.why}</p></>}
+      </details>)}
+    </section>}
     <h4 className="text-xl font-bold">Worked examples</h4>
     {unit.examples.map(([kind, code, output, explanation]) => <details key={kind} className="border-2 border-ink bg-paper p-3">
       <summary className="cursor-pointer font-bold">{kind} example</summary>
@@ -60,6 +78,7 @@ function Foundation({ unit }: { unit: DeepUnit }) {
     <p><strong>Terminology correction</strong> · {unit.misuse}</p>
     <details className="border-2 border-ink p-3"><summary className="cursor-pointer font-bold">30-second answer</summary><p className="mt-2">{unit.answer30}</p></details>
     <details className="border-2 border-ink p-3"><summary className="cursor-pointer font-bold">60-second answer</summary><p className="mt-2">{unit.answer60}</p></details>
+    {unit.answerAdvanced && <details className="border-2 border-ink p-3"><summary className="cursor-pointer font-bold">Advanced follow-up</summary><p className="mt-2">{unit.answerAdvanced}</p></details>}
   </div>;
 }
 
@@ -70,26 +89,44 @@ function recordReview(text: string, update: ReturnType<typeof useProgress>['upda
 function PredictionPractice({ unit }: { unit: DeepUnit }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState('');
+  const [reasoning, setReasoning] = useState('');
+  const [reviewed, setReviewed] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const { updateJsLearning } = useProgress();
   const [code, expected, steps] = unit.predictions[index];
   const correct = matchesPrediction(answer, expected);
+  const missing = (unit.reasoningTerms?.[index] ?? []).filter((term) => !reasoning.toLowerCase().includes(term.toLowerCase()));
+  const count = unit.predictions.length;
   return <div className="space-y-3">
-    <h4 className="text-xl font-bold">Output prediction · {index + 1} / 8</h4>
-    <p className="font-mono text-xs uppercase">{index < 2 ? 'Beginner' : index < 5 ? 'Intermediate' : 'Advanced'}</p>
+    <h4 className="text-xl font-bold">Output prediction · {index + 1} / {count}</h4>
+    <p className="font-mono text-xs uppercase">{unit.predictionLevels?.[index] ?? (index < 2 ? 'Beginner' : index < 5 ? 'Intermediate' : 'Advanced')}</p>
     <pre className="overflow-auto border-[3px] border-ink bg-paper p-3 text-sm">{code}</pre>
     <label className="block font-bold">Predicted output
       <input className={`${field} mt-1`} value={answer} onChange={(e) => { setAnswer(e.target.value); setSubmitted(false); }} />
     </label>
-    <button className={button} disabled={!answer.trim()} onClick={() => {
+    {unit.requireReasoning && <label className="block font-bold">Explain your reasoning
+      <textarea className={`${field} mt-1`} value={reasoning} onChange={(e) => { setReasoning(e.target.value); setSubmitted(false); }} />
+    </label>}
+    <button className={button} disabled={!answer.trim() || (Boolean(unit.requireReasoning) && !reasoning.trim())} onClick={() => {
       setSubmitted(true);
-      if (!correct) recordReview(`${unit.title} · prediction ${index + 1}: ${code}`, updateJsLearning);
+      if (!correct || (unit.requireReasoning && (missing.length > 0 || terminologyReview(reasoning).length > 0))) {
+        recordReview(`${unit.title} · prediction ${index + 1}: ${code}`, updateJsLearning);
+      }
     }}>Submit prediction</button>
     {submitted && <div role="status" className="border-l-[3px] border-ink pl-3">
-      <strong>{correct ? 'Correct.' : `Expected: ${expected}`}</strong>
+      <strong>{correct ? 'Output correct.' : `Expected: ${expected}`}</strong>
       <ol className="list-decimal pl-5">{steps.map((s) => <li key={s}>{s}</li>)}</ol>
+      {unit.requireReasoning && <div className="mt-2 space-y-1 text-sm">
+        <p>Reasoning review · {missing.length ? `Check these concepts: ${missing.join(', ')}.` : 'Key terminology found. Compare your mechanism with the steps above.'}</p>
+        {terminologyReview(reasoning).map((c) => <p key={c}>{c}</p>)}
+        <p>A correct output alone does not establish a correct explanation.</p>
+        {['Technical accuracy', 'Depth', 'Terminology', 'Clarity'].map((criterion) => <label key={criterion} className="flex gap-2">
+          <input type="checkbox" checked={reviewed.includes(criterion)} onChange={() => setReviewed(reviewed.includes(criterion) ? reviewed.filter((v) => v !== criterion) : [...reviewed, criterion])} />
+          Reviewed · {criterion}
+        </label>)}
+      </div>}
     </div>}
-    <button className={button} disabled={!submitted || index === 7} onClick={() => { setIndex(index + 1); setAnswer(''); setSubmitted(false); }}>Next prediction</button>
+    <button className={button} disabled={!submitted || index === count - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setReasoning(''); setReviewed([]); setSubmitted(false); }}>Next prediction</button>
   </div>;
 }
 
@@ -98,17 +135,23 @@ function DebugPractice({ unit }: { unit: DeepUnit }) {
   const [index, setIndex] = useState(0);
   const [notes, setNotes] = useState(['', '', '']);
   const [submitted, setSubmitted] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [tested, setTested] = useState(false);
   const [code, symptom, mechanism, fix] = unit.bugs[index];
   return <div className="space-y-3">
-    <h4 className="text-xl font-bold">Debugging · {index + 1} / 3</h4>
+    <h4 className="text-xl font-bold">Debugging · {index + 1} / {unit.bugs.length}</h4>
     <pre className="overflow-auto border-[3px] border-ink bg-paper p-3 text-sm">{code}</pre>
     {['Identify the bug', 'Explain the mechanism', 'Propose a correction'].map((label, i) => <label key={label} className="block font-bold">{label}
       <textarea className={`${field} mt-1`} value={notes[i]} onChange={(e) => { const value = e.target.value; setNotes((old) => old.map((v, j) => i === j ? value : v)); setSubmitted(false); }} />
     </label>)}
-    <button className={button} disabled={notes.some((n) => !n.trim())} onClick={() => setSubmitted(true)}>Compare diagnosis</button>
+    {unit.bugAssignments && <>
+      <button className={button} disabled={notes.some((n) => !n.trim())} onClick={() => setEditing(true)}>Edit and test correction</button>
+      {editing && <ExercisePanel key={index} id={unit.bugAssignments[index]} initialCode={code} draftKey={`bug:${unit.id}:${index}`} onAttempt={() => setTested(true)} />}
+    </>}
+    <button className={button} disabled={notes.some((n) => !n.trim()) || (Boolean(unit.bugAssignments) && !tested)} onClick={() => setSubmitted(true)}>Compare diagnosis</button>
     {submitted && <div className="space-y-1 border-l-[3px] border-ink pl-3"><p><strong>Symptom</strong> · {symptom}</p><p><strong>Mechanism</strong> · {mechanism}</p><p><strong>Correction</strong> · {fix}</p></div>}
     {submitted && <button className={button} onClick={() => recordReview(`${unit.title} · Debug: ${code}`, updateJsLearning)}>Add to revision</button>}
-    <button className={button} disabled={!submitted || index === 2} onClick={() => { setIndex(index + 1); setNotes(['', '', '']); setSubmitted(false); }}>Next bug</button>
+    <button className={button} disabled={!submitted || index === unit.bugs.length - 1} onClick={() => { setIndex(index + 1); setNotes(['', '', '']); setSubmitted(false); setEditing(false); setTested(false); }}>Next bug</button>
   </div>;
 }
 

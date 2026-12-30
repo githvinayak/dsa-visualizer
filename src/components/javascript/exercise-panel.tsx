@@ -7,7 +7,9 @@ import { useProgress } from '@/lib/progress/progress-context';
 export const panelButton = 'btn min-h-[38px] px-3 py-1 text-sm';
 export const panelField = 'w-full border-[3px] border-ink bg-paper px-3 py-2 font-mono text-sm text-ink';
 
-export function ExercisePanel({ id }: { id: string }) {
+export function ExercisePanel({ id, initialCode, draftKey, onAttempt }: {
+  id: string; initialCode?: string; draftKey?: string; onAttempt?: () => void;
+}) {
   const exercise = exercises.find((item) => item.id === id)!;
   const { state, updateJsLearning } = useProgress();
   const [hint, setHint] = useState(false);
@@ -16,12 +18,14 @@ export function ExercisePanel({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [checked, setChecked] = useState<number[]>([]);
   const [attempted, setAttempted] = useState(false);
-  const starter = exercise.starter ?? `${exercise.signature} {\n  // Write your implementation here.\n}\n`;
-  const code = state.jsLearning?.drafts[id] ?? starter;
+  const starter = initialCode ?? exercise.starter ?? `${exercise.signature} {\n  // Write your implementation here.\n}\n`;
+  const key = draftKey ?? id;
+  const code = state.jsLearning?.drafts[key] ?? starter;
 
   async function run() {
     if (code === starter) { setResult('Write an implementation before running checks.'); return; }
     setAttempted(true);
+    onAttempt?.();
     setBusy(true);
     try {
       const response = await fetch('/api/js-learning/check', {
@@ -53,7 +57,7 @@ export function ExercisePanel({ id }: { id: string }) {
     <label className="block font-mono text-xs font-bold">Your implementation
       <textarea spellCheck={false} className={`${panelField} mt-1 min-h-[180px] leading-relaxed`} value={code} onChange={(e) => {
         const next = e.target.value.slice(0, 18000);
-        updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [id]: next } }));
+        updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [key]: next } }));
       }} />
     </label>
     <div className="flex flex-wrap gap-2">

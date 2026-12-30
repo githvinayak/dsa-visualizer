@@ -13,6 +13,11 @@ export interface DeepUnit {
   misuse: string;
   answer30: string;
   answer60: string;
+  answerAdvanced?: string;
+  predictionLevels?: string[];
+  requireReasoning?: boolean;
+  reasoningTerms?: string[][];
+  bugAssignments?: string[];
   predictions: PredictionCase[];
   bugs: BugCase[];
   assignments: string[];

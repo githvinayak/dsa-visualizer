@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { jsTopics } from '@/data/javascript/topics';
 import { deepUnits } from '@/data/javascript/deep';
-import { DeepModule } from './deep-module';
+import { DeepModule, UnitWorkspace } from './deep-module';
+import { executionContext } from '@/data/javascript/deep/execution-context';
 import { DailyRoutine, LearningControls, TopicStatus } from './learning-controls';
 import { emptyLearning } from '@/lib/javascript/learning-state';
 import { drillIds, exercises, labIds } from '@/data/javascript/exercises';
@@ -63,6 +64,10 @@ export function JavaScriptLab() {
         <p className="mt-2 text-sm text-ink-soft">Only your manual status selections affect this percentage.</p>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
+        <article className="brutal-border bg-card p-4 shadow-brutal"><h2 className="text-2xl font-bold">Topic 1 · Execution Context</h2>
+          <p className="my-2">Start the benchmark lesson, context simulator and guided exercises.</p>
+          <button className={button} onClick={() => openTopic(0)}>Open Topic 1</button>
+        </article>
         <article className="brutal-border bg-yellow p-4 text-[#171717] shadow-brutal"><h2 className="text-2xl font-bold">Current module</h2>
           <p className="my-2">Destructuring → Spread/Rest → Copying → Map/Set → Modules</p>
           <button className={button} onClick={() => setTab('Current module')}>Open lessons</button>
@@ -84,14 +89,16 @@ export function JavaScriptLab() {
       <article className="brutal-border space-y-4 self-start bg-card p-5 shadow-brutal">
         <p className="font-mono text-xs uppercase">Topic {topic + 1} / 28</p>
         <h2 className="text-3xl font-bold">{jsTopics[topic].title}</h2>
+        {topic === 0 ? <UnitWorkspace unit={executionContext} /> : <>
         <p>{jsTopics[topic].explanation}</p>
         <div className="border-[3px] border-ink bg-paper p-3 font-mono text-sm">{jsTopics[topic].flow}</div>
         <pre className="overflow-auto bg-paper p-3 text-sm">{jsTopics[topic].example}</pre>
         <h3 className="text-xl font-bold">Interview vocabulary</h3><p>{jsTopics[topic].term}</p>
         <button className={button} onClick={() => setTab('Interview')}>Practice this topic</button>
         {[17, 23, 24].includes(topic)
-          ? <button className={button} onClick={() => { setDeepUnit(topic === 17 ? 2 : topic === 23 ? 4 : 3); setTab('Current module'); }}>Open full learning unit</button>
-          : <p className="border-l-[3px] border-ink pl-3 text-sm">Roadmap preview. The full teaching pack for this topic is pending. Practice with its interview bank while the curriculum is expanded.</p>}
+          ? <button className={button} onClick={() => { setDeepUnit(topic === 17 ? 2 : topic === 23 ? 4 : 3); setTab('Current module'); }}>Open related study material</button>
+          : <p className="border-l-[3px] border-ink pl-3 text-sm">Roadmap overview · Full teaching pack scheduled for Stage {Math.ceil((topic + 1) / 4) + 1}.</p>}
+        </>}
         <TopicStatus index={topic} />
         <LearningControls id={`topic:${topic}`} />
       </article>

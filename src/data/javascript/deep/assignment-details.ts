@@ -1,5 +1,10 @@
 /** Input contracts and boundaries for the current module's implementation tasks. */
 export const assignmentDetails: Record<string, [level: string, input: string, output: string, constraints: string, edge: string]> = {
+  'context-create': ['Beginner', 'A kind string, binding record, and optional outer context.', '{kind, bindings, outer}.', 'Keep record and outer references intact. Default outer to null.', 'A global context has no outer link.'],
+  'context-resolve': ['Intermediate', 'A linked context and identifier name. Bindings have initialized and optional value fields.', 'A value, tdz or unresolved status object.', 'Search own bindings from inner to outer. An uninitialized binding stops lookup.', 'A local uninitialized x shadows an initialized outer x.'],
+  'context-counter': ['Intermediate', 'A starting number.', 'A function returning the incremented number.', 'Use a closure. Each factory invocation owns its binding.', 'Two counters with the same start must remain independent.'],
+  'context-bindings': ['Advanced', 'Unique declarations with kind, name and optional value.', 'A record of initialization states and values.', 'Support var, function, let and const. This is a simplified model with no redeclarations.', 'An initialized undefined value differs from an uninitialized binding.'],
+  'context-trace': ['Advanced', 'An array of enter and return events.', 'An array of stack snapshots, beginning from a global frame.', 'Snapshot after each event. Throw for a return at the global frame.', 'Recursive calls can have identical names but separate frames.'],
   label: ['Beginner', 'A user object with name and id.', 'A string in name#id form.', 'Read fields with destructuring. Do not mutate the user.', 'An id of zero must be retained.'],
   city: ['Intermediate', 'A user with address.city.', 'The city string.', 'Use nested destructuring. The input has an address object.', 'A city may be an empty string.'],
   role: ['Intermediate', 'An object with an optional role.', 'The role, or reader for undefined.', 'Preserve null and other supplied values. Use a renamed binding and default.', 'Missing, undefined and null have distinct cases.'],
