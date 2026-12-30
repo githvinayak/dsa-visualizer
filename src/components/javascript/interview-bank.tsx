@@ -7,7 +7,7 @@ import { panelButton as button, panelField as field } from './exercise-panel';
 import { matchesPrediction } from '@/lib/javascript/timing';
 import { terminologyReview } from '@/lib/javascript/terminology';
 
-const rubric = ['Technical correctness', 'Conceptual depth', 'Terminology', 'Clarity', 'Mechanism'];
+const rubric = ['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation reasoning', 'Debugging accuracy', 'Interview communication'];
 
 export function InterviewBank({ initialTopic = 0 }: { initialTopic?: number }) {
   const [topic, setTopic] = useState(initialTopic);
@@ -54,7 +54,7 @@ export function InterviewBank({ initialTopic = 0 }: { initialTopic?: number }) {
         {typeof question.expected === 'string' && <p className="font-bold">{matchesPrediction(prediction, question.expected) ? 'Prediction correct.' : `Expected: ${question.expected}`}</p>}
         <p><strong>Model and reasoning</strong> · {question.model}</p>
         {cautions.map((c) => <p key={c} className="text-sm"><strong>Terminology check</strong> · {c}</p>)}
-        <p className="text-sm">Compare your explanation with the mechanism. A correct choice alone does not establish understanding.</p>
+        <p className="text-sm">Compare your explanation with the mechanism. A correct choice or output alone does not establish understanding; these checks are for self-review, not automated grading.</p>
         {rubric.map((r) => <label key={r} className="flex gap-2"><input type="checkbox" checked={ratings.includes(r)} onChange={() => setRatings(ratings.includes(r) ? ratings.filter((v) => v !== r) : [...ratings, r])} />{r}</label>)}
         <p className="text-sm">Follow-up · {topicBank[topic].questions[(index + 1) % 8].prompt}</p>
         <button className={button} onClick={() => updateJsLearning((current) => ({
