@@ -157,13 +157,13 @@ function DebugPractice({ unit }: { unit: DeepUnit }) {
   const draftKey = 'debug-review:' + unit.id + ':' + index;
   const correction = state.jsLearning?.drafts[draftKey] ?? '';
   const notesKey = `debug-notes:${unit.id}:${index}`;
-  const notes = (state.jsLearning?.drafts[notesKey] ?? '').split('\\n---\\n');
+  const notes = (state.jsLearning?.drafts[notesKey] ?? '').split('\n---\n');
   while (notes.length < 3) notes.push('');
   return <div className="space-y-3">
     <h4 className="text-xl font-bold">Debugging · {index + 1} / {unit.bugs.length}</h4>
     <pre className="overflow-auto border-[3px] border-ink bg-paper p-3 text-sm">{code}</pre>
     {['Identify the bug', 'Explain the mechanism', 'Propose a correction'].map((label, i) => <label key={label} className="block font-bold">{label}
-      <textarea className={`${field} mt-1`} value={notes[i]} onChange={(e) => { const next = notes.map((v, j) => i === j ? e.target.value : v); updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [notesKey]: next.join('\\n---\\n') } })); setSubmitted(false); }} />
+      <textarea className={`${field} mt-1`} value={notes[i]} onChange={(e) => { const next = notes.map((v, j) => i === j ? e.target.value : v); updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [notesKey]: next.join('\n---\n') } })); setSubmitted(false); }} />
     </label>)}
     {unit.bugAssignments && <>
       <button className={button} disabled={notes.some((n) => !n.trim())} onClick={() => setEditing(true)}>Edit and test correction</button>
