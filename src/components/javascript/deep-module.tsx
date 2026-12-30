@@ -6,6 +6,7 @@ import { assessmentKind, type DeepUnit } from '@/data/javascript/deep/types';
 import { assignmentDetails } from '@/data/javascript/deep/assignment-details';
 import { useProgress } from '@/lib/progress/progress-context';
 import { matchesPrediction } from '@/lib/javascript/timing';
+import { toggleLearningItem } from '@/lib/javascript/learning-state';
 import { terminologyReview } from '@/lib/javascript/terminology';
 import { ExercisePanel, panelButton as button, panelField as field } from './exercise-panel';
 import { DailyRoutine, LearningControls } from './learning-controls';
@@ -206,9 +207,10 @@ export function Assessment({ unit }: { unit: DeepUnit }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [ratings, setRatings] = useState<string[]>([]);
   const [prompt, model, terms, category] = unit.assessment[index];
-  const { updateJsLearning } = useProgress();
+  const { state, updateJsLearning } = useProgress();
+  const reviewId = `assessment:${unit.id}:${index}`;
+  const ratings = state.jsLearning?.skills?.[reviewId] ?? [];
   const missing = terms.filter((term) => !answer.toLowerCase().includes(term.toLowerCase()));
   const cautions = terminologyReview(answer);
   const rubric = ['Accurate mechanism', 'Precise terminology', 'Correct edge cases', 'Evidence from a worked example', 'Clear trade-offs'];
@@ -226,10 +228,10 @@ export function Assessment({ unit }: { unit: DeepUnit }) {
       {cautions.map((c) => <p key={c} className="text-sm"><strong>Terminology check</strong> · {c}</p>)}
       <p className="text-sm">{terms.length ? `Terminology review · ${terms.length - missing.length}/${terms.length} cues found.` : 'Compare your mechanism with the model.'} {missing.length > 0 && `Review: ${missing.join(', ')}.`} This text check cannot establish correctness.</p>
       <p className="font-bold">Self-review against the model</p>
-      {rubric.map((r) => <label key={r} className="flex gap-2"><input type="checkbox" checked={ratings.includes(r)} onChange={() => setRatings(ratings.includes(r) ? ratings.filter((v) => v !== r) : [...ratings, r])} />{r}</label>)}
+      {rubric.map((r) => <label key={r} className="flex gap-2"><input type="checkbox" checked={ratings.includes(r)} onChange={() => updateJsLearning((current) => toggleLearningItem(current, 'skills', reviewId, r))} />{r}</label>)}
       <p className="text-sm">Follow-up · Explain {terms[0] ?? 'the mechanism'} using a new example and describe what changes at runtime.</p>
       <button className={button} onClick={() => recordReview(`${unit.title} · ${prompt}`, updateJsLearning)}>Add this gap to revision</button>
     </div>}
-    <button className={button} disabled={!submitted || index === unit.assessment.length - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setSubmitted(false); setRatings([]); }}>Next question</button>
+    <button className={button} disabled={!submitted || index === unit.assessment.length - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setSubmitted(false); }}>Next question</button>
   </div>;
 }
