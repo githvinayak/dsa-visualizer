@@ -1,0 +1,30 @@
+name: JavaScript curriculum quality
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [audit/javascript-curriculum-quality]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate curriculum content and examples
+        run: npm run check:curriculum
+      - name: Validate JavaScript learning flows
+        run: npm run check:js-learning
+      - name: Type-check
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
