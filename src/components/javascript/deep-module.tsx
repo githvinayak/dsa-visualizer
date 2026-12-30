@@ -207,13 +207,13 @@ export function Assessment({ unit }: { unit: DeepUnit }) {
   const [answer, setAnswer] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [ratings, setRatings] = useState<string[]>([]);
-  const [prompt, model, terms] = unit.assessment[index];
+  const [prompt, model, terms, category] = unit.assessment[index];
   const { updateJsLearning } = useProgress();
   const missing = terms.filter((term) => !answer.toLowerCase().includes(term.toLowerCase()));
   const cautions = terminologyReview(answer);
   const rubric = ['Technical correctness', 'Conceptual depth', 'Terminology', 'Clarity', 'Mechanism'];
   return <div className="space-y-3">
-    <h4 className="text-xl font-bold">{assessmentKind(index)} · {index + 1} / {unit.assessment.length}</h4>
+    <h4 className="text-xl font-bold">{category ?? assessmentKind(index)} · {index + 1} / {unit.assessment.length}</h4>
     <p className="font-bold">{prompt}</p>
     <textarea className={field} placeholder="Explain the mechanism in your own words" value={answer} onChange={(e) => { setAnswer(e.target.value); setSubmitted(false); }} />
     <button className={button} disabled={!answer.trim()} onClick={() => {
