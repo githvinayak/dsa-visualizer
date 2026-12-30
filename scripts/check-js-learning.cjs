@@ -75,6 +75,16 @@ async function runModules(code) {
 async function main() {
   check(deepUnits.length, 3, 'extended interview module count');
   check(topicBank.length, jsTopics.length, 'bank coverage');
+  check(deepUnits.map((unit) => unit.title), ['Copying', 'Collections', 'Modules'], 'only extended core-topic workspaces remain');
+  const interviewSource = fs.readFileSync(require.resolve('../src/components/javascript/interview-bank.tsx'), 'utf8');
+  const deepModuleSource = fs.readFileSync(require.resolve('../src/components/javascript/deep-module.tsx'), 'utf8');
+  check(interviewSource.includes('interview-draft:'), true, 'interview responses persist as drafts');
+  check(interviewSource.includes('not an executed or automatically tested solution'), true, 'implementation responses are not falsely graded');
+  check(interviewSource.includes('interview-review:'), true, 'question-specific self-review keys');
+  check(deepModuleSource.includes('assessment-answer:'), true, 'assessment answers persist as drafts');
+  check(deepModuleSource.includes('prediction-answer:'), true, 'prediction answers persist as drafts');
+  check(deepModuleSource.includes('debug-notes:'), true, 'debugging notes persist as drafts');
+  check(deepModuleSource.includes('ContextSimulator'), false, 'no synthetic execution-context simulator in lesson UI');
   check(topicBank.every((bank) => bank.questions.some((question) => question.type === 'Predict output') && bank.questions.some((question) => question.type === 'Find the bug')), true, 'every topic has prediction and debugging practice');
   check(topicBank.every((bank) => bank.questions.some((question) => question.type === 'Write implementation') || [0,1,2,4,5,8,9,21,22].includes(jsTopics.findIndex((topic) => topic.title === bank.topic))), true, 'implementation is optional only for conceptual topics');
   check(jsTopics.every((topic) => [1, 2, 3].includes(topic.priority) && topic.interviewFocus.length > 20), true, 'every topic has an interview priority and objective');
