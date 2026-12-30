@@ -106,9 +106,10 @@ function PredictionPractice({ unit }: { unit: DeepUnit }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [reasoning, setReasoning] = useState('');
-  const [reviewed, setReviewed] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
-  const { updateJsLearning } = useProgress();
+  const { state, updateJsLearning } = useProgress();
+  const reviewId = `prediction:${unit.id}:${index}`;
+  const ratings = state.jsLearning?.skills?.[reviewId] ?? [];
   const [code, expected, steps] = unit.predictions[index];
   const correct = matchesPrediction(answer, expected);
   const missing = (unit.reasoningTerms?.[index] ?? []).filter((term) => !reasoning.toLowerCase().includes(term.toLowerCase()));
@@ -137,12 +138,12 @@ function PredictionPractice({ unit }: { unit: DeepUnit }) {
         {terminologyReview(reasoning).map((c) => <p key={c}>{c}</p>)}
         <p>A correct output alone does not establish a correct explanation.</p>
         {['Technical accuracy', 'Depth', 'Terminology', 'Clarity'].map((criterion) => <label key={criterion} className="flex gap-2">
-          <input type="checkbox" checked={reviewed.includes(criterion)} onChange={() => setReviewed(reviewed.includes(criterion) ? reviewed.filter((v) => v !== criterion) : [...reviewed, criterion])} />
+          <input type="checkbox" checked={ratings.includes(criterion)} onChange={() => updateJsLearning((current) => toggleLearningItem(current, 'skills', reviewId, criterion))} />
           Reviewed · {criterion}
         </label>)}
       </div>}
     </div>}
-    <button className={button} disabled={!submitted || index === count - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setReasoning(''); setReviewed([]); setSubmitted(false); }}>Next prediction</button>
+    <button className={button} disabled={!submitted || index === count - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setReasoning(''); setSubmitted(false); }}>Next prediction</button>
   </div>;
 }
 
