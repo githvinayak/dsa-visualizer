@@ -75,6 +75,8 @@ async function runModules(code) {
 async function main() {
   check(deepUnits.length, 5, 'subject count');
   check(topicBank.length, jsTopics.length, 'bank coverage');
+  check(topicBank.every((bank) => bank.questions.some((question) => question.type === 'Predict output') && bank.questions.some((question) => question.type === 'Find the bug')), true, 'every topic has prediction and debugging practice');
+  check(topicBank.every((bank) => bank.questions.some((question) => question.type === 'Write implementation') || [0,1,2,4,5,8,9,21,22].includes(jsTopics.findIndex((topic) => topic.title === bank.topic))), true, 'implementation is optional only for conceptual topics');
   check(jsTopics.every((topic) => [1, 2, 3].includes(topic.priority) && topic.interviewFocus.length > 20), true, 'every topic has an interview priority and objective');
   check(jsTopics.filter((topic) => topic.priority === 1).length, 16, 'core interview topic count');
   check(jsTopics.filter((topic) => topic.priority === 2).length, 10, 'supporting topic count');
@@ -83,7 +85,7 @@ async function main() {
   check(executionContext.predictions.length, 12, 'context predictions');
   check(executionContext.bugs.length, 5, 'context debugging tasks');
   check(executionContext.assignments.length, 0, 'no synthetic context implementation task');
-  check(executionContext.assessment.length, 15, 'context assessments');
+  check(executionContext.assessment.length, 6, 'six context competency assessments');
   check(executionContext.predictionLevels.filter((level) => level === 'Beginner').length, 3, 'beginner predictions');
   check(executionContext.predictionLevels.filter((level) => level === 'Intermediate').length, 4, 'intermediate predictions');
   check(executionContext.predictionLevels.filter((level) => level === 'Advanced').length, 5, 'advanced predictions');
