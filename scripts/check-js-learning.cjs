@@ -141,7 +141,8 @@ async function main() {
     if (!solutions[id]) continue;
     // The module adapter is plain JavaScript; actual imports are checked above.
     for (const expression of expressions) {
-      check(runScript(solutions[id] + '\nconsole.log(' + expression + ');'), 'true', id + ' reference');
+      const result = vm.runInNewContext(solutions[id] + '\n(' + expression + ')', { structuredClone, queueMicrotask }, { timeout: 1000 });
+      check(await result, true, id + ' reference');
     }
   }
   check(await runModules(solutions.modules), '5\nHello, Ada', 'module reference');
