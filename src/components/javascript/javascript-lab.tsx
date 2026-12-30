@@ -104,13 +104,9 @@ export function JavaScriptLab() {
         </div>
         <TopicConnections index={topic} open={setTopic} />
         <UnitWorkspace key={topic} unit={curriculumUnits[topic]} showDownload={false} />
-        {topic === 17 && <div className="flex flex-wrap gap-2">
-          {[['Destructuring practice', 0], ['Spread and rest practice', 1]] .map(([label, index]) =>
-            <button key={label} className={button} onClick={() => { setDeepUnit(Number(index)); setTab('Current module'); }}>{label}</button>)}
-        </div>}
         {[17, 23, 24].includes(topic) && <button className={button} onClick={() => {
-          setDeepUnit(topic === 17 ? 2 : topic === 23 ? 4 : 3); setTab('Current module');
-        }}>Open related study material</button>}
+          setDeepUnit(topic === 17 ? 0 : topic === 23 ? 2 : 1); setTab('Current module');
+        }}>Open extended practice</button>}
         <TopicStatus index={topic} />
         <LearningControls id={`topic:${topic}`} />
       </article>
