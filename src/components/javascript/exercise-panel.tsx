@@ -73,7 +73,7 @@ export function ExercisePanel({ id, initialCode, draftKey, onAttempt, requireRev
       <button className={panelButton} disabled={!attempted && !solution} onClick={() => void reveal()}>{solution ? 'Hide reference' : 'Request reference'}</button>
     </div>
     {exercise.manual && <div className="space-y-2">
-      <p className="text-sm text-ink-soft">{id === 'modules' ? 'Copy the sections into the named .mjs files, then run node main.mjs and check each scenario.' : 'Run this utility in your browser or Node.js and check each scenario manually.'}</p>
+      <p className="text-sm text-ink-soft">{id === 'modules' ? 'Copy the sections into the named .mjs files, then run node main.mjs and check each scenario.' : id.startsWith('event-') ? 'Run this in a browser with a real DOM. Check nested targets, dynamic items, capture/bubble order and cleanup.' : 'Run this utility in your browser or Node.js and check each scenario manually.'}</p>
       <label className="flex gap-2 text-sm"><input type="checkbox" checked={attempted} disabled={code === starter} onChange={(e) => markAttempted(e.target.checked)} />I attempted the implementation and manual checks</label>
     </div>}
     {!attempted && <p className="text-xs text-ink-soft">Attempt the exercise before requesting the reference.</p>}
