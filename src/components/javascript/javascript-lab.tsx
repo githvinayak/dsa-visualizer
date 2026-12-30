@@ -31,6 +31,14 @@ export function JavaScriptLab() {
   const completed = jsTopics.filter((_, i) => status(i) === 'completed').length;
   const active = jsTopics.filter((_, i) => status(i) === 'in-progress').length;
   const next = jsTopics.findIndex((_, i) => status(i) !== 'completed');
+  const competencyLabels = ['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation', 'Debugging', 'Interview communication'];
+  const skillReviews = state.jsLearning?.skills ?? {};
+  const competencyEvidence = competencyLabels.map((label) => ({
+    label,
+    count: Object.values(skillReviews).filter((items) => items.includes(label)).length,
+  }));
+  const savedDraftCount = Object.values(state.jsLearning?.drafts ?? {}).filter((draft) => draft.trim().length > 0).length;
+  const revisionCount = state.jsLearning?.missed.length ?? 0;
   function openTopic(i: number) { setTopic(i); setTab('Roadmap'); }
   function revisit(id: string) {
     if (id.startsWith('topic:')) { openTopic(Number(id.slice(6))); return; }
@@ -66,6 +74,22 @@ export function JavaScriptLab() {
         <div className="mt-2 h-4 border-2 border-ink bg-paper"><div className="h-full bg-mint" style={{ width: `${completed / jsTopics.length * 100}%` }} /></div>
         <p className="mt-2 text-sm text-ink-soft">Only your manual status selections affect this percentage.</p>
       </div>
+      <section className="brutal-border space-y-3 bg-card p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xl font-bold">Interview-readiness evidence</h2>
+          <span className="text-xs text-ink-soft">Self-review counts · not mastery scores</span>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {competencyEvidence.map(({ label, count }) => <div key={label} className="border-2 border-ink p-3">
+            <p className="text-sm">{label}</p><strong className="text-2xl">{count}</strong><span className="ml-1 text-xs text-ink-soft">topic reviews</span>
+          </div>)}
+        </div>
+        <div className="flex flex-wrap gap-5 text-sm">
+          <span>Saved drafts · <strong>{savedDraftCount}</strong></span>
+          <span>Revision items · <strong>{revisionCount}</strong></span>
+        </div>
+        <p className="text-xs text-ink-soft">A checked item records your own review. It does not verify an answer. Use the coding lab and independent examples to establish evidence.</p>
+      </section>
       <div className="grid gap-4 lg:grid-cols-2">
         <article className="brutal-border bg-card p-4 shadow-brutal"><h2 className="text-2xl font-bold">Topic 1 · Execution Context</h2>
           <p className="my-2">Start with the execution-context mechanism, real JavaScript traces and interview-focused debugging.</p>
