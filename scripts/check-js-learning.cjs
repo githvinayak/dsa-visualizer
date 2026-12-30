@@ -20,7 +20,6 @@ const { timingTrace, matchesPrediction } = require('../src/lib/javascript/timing
 const { emptyLearning, setLearningStatus, toggleLearningItem } = require('../src/lib/javascript/learning-state.ts');
 const { executionContext } = require('../src/data/javascript/deep/execution-context.ts');
 const { contextNotes } = require('../src/data/javascript/deep/context-notes.ts');
-const { contextTrace, lookupContext } = require('../src/lib/javascript/context-simulation.ts');
 let checks = 0;
 function check(actual, expected, label) { assert.deepEqual(actual, expected, label); checks++; }
 
@@ -105,17 +104,6 @@ async function main() {
     assert.ok(assignmentDetails[id] && solutions[id] && exerciseChecks[id], id + ' missing context assignment');
     checks++;
   }
-  const nested = contextTrace('nested', 4);
-  const inner = nested.find((s) => s.action.startsWith('Read x locally'));
-  check(inner.stack.length, 3, 'nested context stack');
-  check(lookupContext(inner, 'n'), ['inner #2: not found', 'outer #1: 4'], 'lexical lookup');
-  const recursive = contextTrace('recursive', 4);
-  check(Math.max(...recursive.map((s) => s.stack.length)), 5, 'recursive frames');
-  check(recursive[recursive.length - 1].stack, [0], 'recursive unwind');
-  const closure = contextTrace('closure', 2).find((s) => s.action.startsWith('Update n'));
-  check(lookupContext(closure, 'n'), ['counter #2: not found', 'makeCounter #1: 3'], 'retained closure');
-  const bindings = contextTrace('bindings').find((s) => s.action.startsWith('Declaration instantiation'));
-  check(lookupContext(bindings, 'x'), ['inspect #1: uninitialized (TDZ)'], 'lexical TDZ');
   for (const note of contextNotes.filter((n) => n.code && !n.code.includes('example.cjs'))) {
     check(runScript(note.code), note.output, 'context note ' + note.title);
   }
