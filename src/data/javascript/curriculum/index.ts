@@ -127,7 +127,7 @@ function fromSpec(spec: TopicSpec): DeepUnit {
 }
 
 const byIndex = new Map(specs.map((spec) => [spec.index, fromSpec(spec)]));
-byIndex.set(0, { ...executionContext, dependencies: [], related: [1, 2, 3, 4, 5], requireReasoning: true });
+byIndex.set(0, { ...executionContext, assessment: byIndex.get(0)!.assessment, dependencies: [], related: [1, 2, 3, 4, 5], requireReasoning: true });
 function extendWorked(unit: DeepUnit, index: number): DeepUnit {
   return { ...unit, examples: [...unit.examples, ...introductoryWorked(index), ...additionalWorked(index)] };
 }
