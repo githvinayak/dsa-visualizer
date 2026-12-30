@@ -127,7 +127,51 @@ function fromSpec(spec: TopicSpec): DeepUnit {
 }
 
 const byIndex = new Map(specs.map((spec) => [spec.index, fromSpec(spec)]));
-byIndex.set(0, { ...executionContext, assessment: byIndex.get(0)!.assessment, dependencies: [], related: [1, 2, 3, 4, 5], requireReasoning: true });
+byIndex.set(0, {
+  ...executionContext,
+  assignments: topicAssignments[0],
+  assessment: [
+    [
+      'Explain what an execution context tracks and how it relates to the call stack and lexical environments.',
+      'An execution context tracks the state needed to evaluate code. The stack tracks active contexts; environment records hold bindings and outer links support lexical lookup.',
+      [],
+      'Conceptual understanding',
+    ],
+    [
+      'Define an environment record and distinguish it from an execution context.',
+      'An environment record holds bindings and operations for resolving identifiers. An execution context tracks evaluation state and refers to the relevant environments.',
+      [],
+      'Technical terminology',
+    ],
+    [
+      'Predict the output and trace the context transitions: ' + executionContext.predictions[0][0],
+      'Expected output: ' + executionContext.predictions[0][1] + '. ' + executionContext.predictions[0][2].join(' '),
+      [],
+      'Output prediction',
+    ],
+    [
+      'Implement the context creation and lookup behavior in the dedicated context-create task. Explain how the outer environment link is preserved.',
+      'Use the context-create implementation task. The result must preserve the outer link and support nested context lookup.',
+      [],
+      'Implementation',
+    ],
+    [
+      'Diagnose this context bug: ' + executionContext.bugs[0][0],
+      executionContext.bugs[0][1] + '. ' + executionContext.bugs[0][2] + ' ' + executionContext.bugs[0][3],
+      [],
+      'Debugging',
+    ],
+    [
+      'Explain execution contexts in an interview, including declaration setup, lexical lookup, stack behavior and closure lifetime.',
+      executionContext.answer30,
+      [],
+      'Interview communication',
+    ],
+  ],
+  dependencies: [],
+  related: [1, 2, 3, 4, 5],
+  requireReasoning: true,
+});
 function extendWorked(unit: DeepUnit, index: number): DeepUnit {
   return { ...unit, examples: [...unit.examples, ...introductoryWorked(index), ...additionalWorked(index)] };
 }
