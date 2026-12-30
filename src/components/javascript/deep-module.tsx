@@ -104,10 +104,12 @@ function recordReview(text: string, update: ReturnType<typeof useProgress>['upda
 
 function PredictionPractice({ unit }: { unit: DeepUnit }) {
   const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState('');
-  const [reasoning, setReasoning] = useState('');
-  const [submitted, setSubmitted] = useState(false);
   const { state, updateJsLearning } = useProgress();
+  const answerKey = `prediction-answer:${unit.id}:${index}`;
+  const reasoningKey = `prediction-reasoning:${unit.id}:${index}`;
+  const [submitted, setSubmitted] = useState(false);
+  const answer = state.jsLearning?.drafts[answerKey] ?? '';
+  const reasoning = state.jsLearning?.drafts[reasoningKey] ?? '';
   const reviewId = `prediction:${unit.id}:${index}`;
   const ratings = state.jsLearning?.skills?.[reviewId] ?? [];
   const [code, expected, steps] = unit.predictions[index];
@@ -119,10 +121,10 @@ function PredictionPractice({ unit }: { unit: DeepUnit }) {
     <p className="font-mono text-xs uppercase">{unit.predictionLevels?.[index] ?? (index < 2 ? 'Beginner' : index < 5 ? 'Intermediate' : 'Advanced')}</p>
     <pre className="overflow-auto border-[3px] border-ink bg-paper p-3 text-sm">{code}</pre>
     <label className="block font-bold">Predicted output
-      <input className={`${field} mt-1`} value={answer} onChange={(e) => { setAnswer(e.target.value); setSubmitted(false); }} />
+      <input className={`${field} mt-1`} value={answer} onChange={(e) => { const value = e.target.value; updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [answerKey]: value } })); setSubmitted(false); }} />
     </label>
     {unit.requireReasoning && <label className="block font-bold">Explain your reasoning
-      <textarea className={`${field} mt-1`} value={reasoning} onChange={(e) => { setReasoning(e.target.value); setSubmitted(false); }} />
+      <textarea className={`${field} mt-1`} value={reasoning} onChange={(e) => { const value = e.target.value; updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [reasoningKey]: value } })); setSubmitted(false); }} />
     </label>}
     <button className={button} disabled={!answer.trim() || (Boolean(unit.requireReasoning) && !reasoning.trim())} onClick={() => {
       setSubmitted(true);
@@ -143,25 +145,27 @@ function PredictionPractice({ unit }: { unit: DeepUnit }) {
         </label>)}
       </div>}
     </div>}
-    <button className={button} disabled={!submitted || index === count - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setReasoning(''); setSubmitted(false); }}>Next prediction</button>
+    <button className={button} disabled={!submitted || index === count - 1} onClick={() => { setIndex(index + 1); setSubmitted(false); }}>Next prediction</button>
   </div>;
 }
 
 function DebugPractice({ unit }: { unit: DeepUnit }) {
   const { state, updateJsLearning } = useProgress();
   const [index, setIndex] = useState(0);
-  const [notes, setNotes] = useState(['', '', '']);
   const [submitted, setSubmitted] = useState(false);
   const [editing, setEditing] = useState(false);
   const [tested, setTested] = useState(false);
   const [code, symptom, mechanism, fix] = unit.bugs[index];
   const draftKey = 'debug-review:' + unit.id + ':' + index;
   const correction = state.jsLearning?.drafts[draftKey] ?? '';
+  const notesKey = `debug-notes:${unit.id}:${index}`;
+  const notes = (state.jsLearning?.drafts[notesKey] ?? '').split('\\n---\\n');
+  while (notes.length < 3) notes.push('');
   return <div className="space-y-3">
     <h4 className="text-xl font-bold">Debugging · {index + 1} / {unit.bugs.length}</h4>
     <pre className="overflow-auto border-[3px] border-ink bg-paper p-3 text-sm">{code}</pre>
     {['Identify the bug', 'Explain the mechanism', 'Propose a correction'].map((label, i) => <label key={label} className="block font-bold">{label}
-      <textarea className={`${field} mt-1`} value={notes[i]} onChange={(e) => { const value = e.target.value; setNotes((old) => old.map((v, j) => i === j ? value : v)); setSubmitted(false); }} />
+      <textarea className={`${field} mt-1`} value={notes[i]} onChange={(e) => { const next = notes.map((v, j) => i === j ? e.target.value : v); updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [notesKey]: next.join('\\n---\\n') } })); setSubmitted(false); }} />
     </label>)}
     {unit.bugAssignments && <>
       <button className={button} disabled={notes.some((n) => !n.trim())} onClick={() => setEditing(true)}>Edit and test correction</button>
@@ -182,7 +186,7 @@ function DebugPractice({ unit }: { unit: DeepUnit }) {
     <button className={button} disabled={notes.some((n) => !n.trim()) || !tested} onClick={() => setSubmitted(true)}>Compare diagnosis</button>
     {submitted && <div className="space-y-1 border-l-[3px] border-ink pl-3"><p><strong>Symptom</strong> · {symptom}</p><p><strong>Mechanism</strong> · {mechanism}</p><p><strong>Correction</strong> · {fix}</p></div>}
     {submitted && <button className={button} onClick={() => recordReview(`${unit.title} · Debug: ${code}`, updateJsLearning)}>Add to revision</button>}
-    <button className={button} disabled={!submitted || index === unit.bugs.length - 1} onClick={() => { setIndex(index + 1); setNotes(['', '', '']); setSubmitted(false); setEditing(false); setTested(false); }}>Next bug</button>
+    <button className={button} disabled={!submitted || index === unit.bugs.length - 1} onClick={() => { setIndex(index + 1); setSubmitted(false); setEditing(false); setTested(false); }}>Next bug</button>
   </div>;
 }
 
@@ -206,10 +210,11 @@ function Assignments({ unit }: { unit: DeepUnit }) {
 
 export function Assessment({ unit }: { unit: DeepUnit }) {
   const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [prompt, model, terms, category] = unit.assessment[index];
   const { state, updateJsLearning } = useProgress();
+  const answerKey = `assessment-answer:${unit.id}:${index}`;
+  const answer = state.jsLearning?.drafts[answerKey] ?? '';
   const reviewId = `assessment:${unit.id}:${index}`;
   const ratings = state.jsLearning?.skills?.[reviewId] ?? [];
   const missing = terms.filter((term) => !answer.toLowerCase().includes(term.toLowerCase()));
@@ -219,7 +224,7 @@ export function Assessment({ unit }: { unit: DeepUnit }) {
     <h4 className="text-xl font-bold">{category ?? assessmentKind(index)} · {index + 1} / {unit.assessment.length}</h4>
     <p className="text-sm text-ink-soft">Write your answer before opening the model. The checklist is a self-review aid; it does not grade your answer or award mastery.</p>
     <p className="font-bold">{prompt}</p>
-    <textarea className={field} placeholder="Explain the mechanism in your own words" value={answer} onChange={(e) => { setAnswer(e.target.value); setSubmitted(false); }} />
+    <textarea className={field} placeholder="Explain the mechanism in your own words" value={answer} onChange={(e) => { const value = e.target.value; updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [answerKey]: value } })); setSubmitted(false); }} />
     <button className={button} disabled={!answer.trim()} onClick={() => {
       setSubmitted(true);
       if (missing.length) recordReview(`${unit.title} · ${prompt}`, updateJsLearning);
@@ -233,6 +238,6 @@ export function Assessment({ unit }: { unit: DeepUnit }) {
       <p className="text-sm">Follow-up · Explain {terms[0] ?? 'the mechanism'} using a new example and describe what changes at runtime.</p>
       <button className={button} onClick={() => recordReview(`${unit.title} · ${prompt}`, updateJsLearning)}>Add this gap to revision</button>
     </div>}
-    <button className={button} disabled={!submitted || index === unit.assessment.length - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setSubmitted(false); }}>Next question</button>
+    <button className={button} disabled={!submitted || index === unit.assessment.length - 1} onClick={() => { setIndex(index + 1); setSubmitted(false); }}>Next question</button>
   </div>;
 }
