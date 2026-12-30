@@ -59,15 +59,15 @@ function fromSpec(spec: TopicSpec): DeepUnit {
     [code, out, [why]], [code2, out2, [why2]],
   ] as DeepUnit['predictions']);
   const assessment: DeepUnit['assessment'] = [
-    ...spec.questions.map(([q, a]) => [q, a, []] as DeepUnit['assessment'][number]),
+    ...spec.questions.map(([q, a]) => [q, a, [], 'Concept'] as DeepUnit['assessment'][number]),
     ...spec.diagnoses.map(([code, symptom, mechanism, fix]) => [
-      'Diagnose this scenario: ' + code, symptom + '. ' + mechanism + ' ' + fix, [],
+      'Diagnose this scenario: ' + code, symptom + '. ' + mechanism + ' ' + fix, [], 'Debugging',
     ] as DeepUnit['assessment'][number]),
     ...spec.experiments.slice(0, 3).map(([name, code, , explanation]) => [
-      'Explain the mechanism in the ' + name.toLowerCase() + ' example: ' + code, explanation, [],
+      'Explain the mechanism in the ' + name.toLowerCase() + ' example: ' + code, explanation, [], 'Mechanism',
     ] as DeepUnit['assessment'][number]),
     ...practicalExamples(spec.index).map(([name, code, , explanation]) => [
-      'Explain the design and trade-offs in ' + name + ': ' + code, explanation, [],
+      'Explain the design and trade-offs in ' + name + ': ' + code, explanation, [], 'Application',
     ] as DeepUnit['assessment'][number]),
   ];
   const levels = predictions.map((_, i) => i < 3 ? 'Beginner' : i < 7 ? 'Intermediate' : 'Advanced');
