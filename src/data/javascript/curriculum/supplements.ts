@@ -136,7 +136,7 @@ export function enrichExisting(unit: DeepUnit, index: number, dependencies: numb
     assignments: index === 17
       ? ['lesson-17', 'copy-update', 'clone']
       : index === 23
-        ? ['lesson-23', 'module-cache', 'module-cycle']
+        ? ['module-cache-observe', 'module-cycle-observe']
         : ['lesson-24', 'counts', 'unique'],
     dependencies, related, environmentExamples: topicAdditions[index]?.environmentExamples,
     assessment: [
