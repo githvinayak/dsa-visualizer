@@ -47,8 +47,8 @@ const answers: Record<number, [string, string[]]> = {
     ['frequencies(["a","a"]).get("a")===2','frequencies([]).size===0','(()=>{const a={},b={};return frequencies([a,b,a]).get(a)===2&&frequencies([a,b]).size===2})()']],
   25: ['function* range(start,end){for(let i=start;i<end;i++)yield i}',
     ['[...range(1,4)].join()==="1,2,3"','[...range(3,3)].length===0','(()=>{const a=range(0,2),b=range(0,2);return a.next().value===0&&b.next().value===0})()']],
-  26: ['function parseNumber(text){if(!text.trim())return {ok:false};const value=Number(text);return Number.isFinite(value)?{ok:true,value}:{ok:false}}',
-    ['parseNumber(" 2 ").value===2','parseNumber(" ").ok===false','parseNumber("Infinity").ok===false&&parseNumber("abc").ok===false']],
+  26: ['async function settleOrRecover(operation,fallback){try{return await operation()}catch(error){return fallback(error)}}',
+    ['(async()=>await settleOrRecover(async()=>3,()=>0)===3)()','(async()=>{const error=Error("x");let seen;const value=await settleOrRecover(async()=>{throw error},e=>(seen=e,7));return value===7&&seen===error})()','(async()=>{try{await settleOrRecover(async()=>{throw Error("x")},()=>{throw Error("fallback")});return false}catch(e){return e.message==="fallback"}})()']],
   27: ['function strictReceiver(){"use strict";return this}',
     ['strictReceiver()===undefined','(()=>{const receiver={strictReceiver};return receiver.strictReceiver()===receiver})()','(()=>{const fn=strictReceiver;return fn()===undefined})()']]
 };
