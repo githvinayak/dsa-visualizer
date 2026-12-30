@@ -34,11 +34,12 @@ Do not add content merely to satisfy a count.
 
 Keep Priority 1 topics central: execution context, call stack, hoisting,
 closures, scope, `this`, prototypes, event loop, promises, async/await,
-callbacks and higher-order functions, debounce/throttle, copying,
-call/apply/bind, currying/memoization and error handling.
+debounce/throttle, copying, call/apply/bind, currying/memoization and error
+handling.
 
-Priority 2 covers lexical environments, event propagation/delegation,
-collections, iterators/generators, modules and strict mode. Priority 3 covers
+Priority 2 covers lexical environments, callbacks and higher-order functions,
+event propagation/delegation, collections, iterators/generators, modules and
+strict mode. Priority 3 covers
 garbage collection and memory-retention diagnosis. Destructuring, spread/rest,
 default parameters, object/array methods, property descriptors, coercion,
 equality, optional chaining and nullish coalescing belong inside relevant
