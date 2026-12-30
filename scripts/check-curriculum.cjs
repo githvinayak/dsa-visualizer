@@ -92,7 +92,7 @@ async function main() {
     4: [], 5: [], 6: ['lesson-6', 'lesson-18'], 7: ['lesson-7'],
     8: [], 9: [], 10: ['lesson-10', 'lesson-11'],
     11: ['lesson-11', 'lesson-8'], 12: ['lesson-12'],
-    13: ['lesson-13', 'compose'], 14: [], 15: [],
+    13: ['lesson-13', 'compose'], 14: ['event-delegate'], 15: ['event-propagation'],
     16: ['lesson-16', 'debounce', 'throttle'],
     17: ['lesson-17', 'copy-update', 'clone'],
     18: ['lesson-18', 'lesson-6'], 19: ['lesson-19', 'curry'],
