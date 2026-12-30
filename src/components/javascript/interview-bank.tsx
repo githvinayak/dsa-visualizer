@@ -39,12 +39,12 @@ export function InterviewBank({ initialTopic = 0 }: { initialTopic?: number }) {
       </label>
       <button className={button} disabled={!explanation.trim() || ('expected' in question && !prediction.trim())} onClick={() => {
         setSubmitted(true);
-        if (typeof question.expected === 'string' && !matchesPrediction(prediction, question.expected)) {
+        if ('expected' in question && typeof question.expected === 'string' && !matchesPrediction(prediction, question.expected)) {
           updateJsLearning((current) => ({ ...current, missed: [...new Set([...current.missed, `${topicBank[topic].topic} · ${question.prompt}`])].slice(-100) }));
         }
       }}>Review answer</button>
       {submitted && <div className="space-y-3 border-l-[3px] border-ink pl-3">
-        {typeof question.expected === 'string' && <p className="font-bold">{matchesPrediction(prediction, question.expected) ? 'Prediction correct.' : `Expected: ${question.expected}`}</p>}
+        {'expected' in question && typeof question.expected === 'string' && <p className="font-bold">{matchesPrediction(prediction, question.expected) ? 'Prediction correct.' : `Expected: ${question.expected}`}</p>}
         <p><strong>Model and reasoning</strong> · {question.model}</p>
         {cautions.map((c) => <p key={c} className="text-sm"><strong>Terminology check</strong> · {c}</p>)}
         <p className="text-sm">Compare your explanation with the mechanism. A correct choice or output alone does not establish understanding; these checks are for self-review, not automated grading.</p>
