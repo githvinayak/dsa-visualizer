@@ -61,7 +61,6 @@ function fromSpec(spec: TopicSpec): DeepUnit {
   const firstPrediction = predictions[0];
   const firstBug = spec.diagnoses[0];
   const firstTerm = vocabulary[spec.index][0];
-  const practical = practicalExamples(spec.index)[0];
   const implementation = topicAssignments[spec.index]?.[0];
   const assessment: DeepUnit['assessment'] = [
     [
