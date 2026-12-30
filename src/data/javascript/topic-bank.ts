@@ -44,12 +44,12 @@ const rows: BankRow[] = [
  * test a model of the runtime rather than JavaScript itself.
  */
 const implementationIsMeaningful = new Set([
-  3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27,
+  3, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27,
 ]);
 
 export const topicBank = rows.map(([
   code, output, reason, bug, correction, comparison, distinction,
-  implementation, approach, scenario, application, misconception,
+  implementation, approach, scenario, application,
 ], i) => {
   const topic = jsTopics[i];
   const questions = [
