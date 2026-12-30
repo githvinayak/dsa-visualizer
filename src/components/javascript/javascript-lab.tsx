@@ -86,12 +86,12 @@ export function JavaScriptLab() {
     {tab === 'Roadmap' && <section className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
       <div className="space-y-1">{jsTopics.map((t, i) => <button key={t.title} onClick={() => setTopic(i)}
         className={`flex w-full items-center justify-between gap-2 border-2 border-ink px-3 py-2 text-left ${topic === i ? 'bg-yellow text-[#171717]' : 'bg-card'}`}>
-        <span className="font-bold">{i + 1}. {t.title}</span><span className="font-mono text-[10px]">{statusLabels[status(i)]}</span>
+        <span className="min-w-0"><span className="block font-bold">{i + 1}. {t.title}</span><span className="font-mono text-[10px] text-ink-soft">Priority {t.priority} · {t.priority === 1 ? 'Core interview' : t.priority === 2 ? 'Supporting' : 'Engineering context'}</span></span><span className="shrink-0 font-mono text-[10px]">{statusLabels[status(i)]}</span>
       </button>)}</div>
       <article className="brutal-border space-y-4 self-start bg-card p-5 shadow-brutal">
-        <p className="font-mono text-xs uppercase">Topic {topic + 1} / 28</p>
+        <p className="font-mono text-xs uppercase">Topic {topic + 1} / 28 · Priority {jsTopics[topic].priority} · {jsTopics[topic].priority === 1 ? 'Core interview' : jsTopics[topic].priority === 2 ? 'Supporting' : 'Engineering context'}</p>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 className="text-3xl font-bold">{jsTopics[topic].title}</h2>
+          <div><h2 className="text-3xl font-bold">{jsTopics[topic].title}</h2><p className="mt-1 max-w-2xl text-sm text-ink-soft">{jsTopics[topic].interviewFocus}</p></div>
           <TopicPdfButton unit={curriculumUnits[topic]} />
         </div>
         <TopicConnections index={topic} open={setTopic} />
