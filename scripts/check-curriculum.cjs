@@ -40,8 +40,7 @@ async function moduleOutput(code) {
     if (cjs.has(name)) return cjs.get(name).exports;
     const module = { exports: {} };
     cjs.set(name, module);
-    vm.runInContext('(function(module,exports,require){' + files[name] + '
-})', context)(module, module.exports, requireFile);
+    vm.runInContext('(function(module,exports,require){' + files[name] + '\\n})', context)(module, module.exports, requireFile);
     return module.exports;
   }
   if (files['main.cjs']) requireFile('main.cjs');
