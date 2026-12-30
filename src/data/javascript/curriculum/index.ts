@@ -46,7 +46,7 @@ const topicAssignments: Record<number, string[]> = {
   20: ['lesson-20', 'ttl'],
   21: [],
   22: [],
-  23: ['lesson-23', 'module-cache', 'module-cycle'],
+  23: ['module-cache-observe', 'module-cycle-observe'],
   24: ['lesson-24', 'counts', 'unique'],
   25: ['lesson-25'],
   26: ['lesson-26', 'retry'],
