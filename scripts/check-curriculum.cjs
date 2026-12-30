@@ -97,7 +97,7 @@ async function main() {
     17: ['lesson-17', 'copy-update', 'clone'],
     18: ['lesson-18', 'lesson-6'], 19: ['lesson-19', 'curry'],
     20: ['lesson-20', 'ttl'], 21: [], 22: [],
-    23: ['lesson-23', 'module-cache', 'module-cycle'],
+    23: ['module-cache-observe', 'module-cycle-observe'],
     24: ['lesson-24', 'counts', 'unique'], 25: ['lesson-25'],
     26: ['lesson-26', 'retry'], 27: ['lesson-27'],
   };
