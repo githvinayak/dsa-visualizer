@@ -112,6 +112,9 @@ async function main() {
     check(bank.topic, jsTopics[i].title, 'bank topic order');
     check(bank.questions.length >= 6 && bank.questions.length <= 7, true, 'topic-specific question count');
     check(bank.questions.some((question) => question.type === 'MCQ'), false, 'no explanation-only MCQ');
+    if (bank.topic === 'Execution Context' || bank.topic === 'Call Stack' || bank.topic === 'Hoisting' || bank.topic === 'Event Loop' || bank.topic === 'Microtasks and Macrotasks' || bank.topic === 'Garbage Collection' || bank.topic === 'Memory Management') {
+      check(bank.questions.some((question) => question.type === 'Write implementation'), false, bank.topic + ' has no artificial runtime implementation');
+    }
     const prediction = bank.questions.find((question) => question.type === 'Predict output');
     assert.ok(prediction, bank.topic + ' missing output prediction');
     checks++;
