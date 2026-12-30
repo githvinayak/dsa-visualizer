@@ -64,6 +64,7 @@ export function ExercisePanel({ id, initialCode, draftKey, onAttempt, requireRev
       <textarea spellCheck={false} className={`${panelField} mt-1 min-h-[180px] leading-relaxed`} value={code} onChange={(e) => {
         const next = e.target.value.slice(0, 18000);
         updateJsLearning((current) => ({ ...current, drafts: { ...current.drafts, [key]: next } }));
+        markAttempted(false);
       }} />
     </label>
     <div className="flex flex-wrap gap-2">
