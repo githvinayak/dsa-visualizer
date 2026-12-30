@@ -128,5 +128,43 @@ export function enrichExisting(unit: DeepUnit, index: number, dependencies: numb
       ...(index === 17 ? ['lesson-21'] : index === 23 ? ['lesson-18'] : ['lesson-20']),
     ].filter((id, i, all) => all.indexOf(id) === i).slice(0, 5),
     dependencies, related, environmentExamples: topicAdditions[index]?.environmentExamples,
+    assessment: [
+      [
+        'Explain the central mechanism of ' + unit.title + ' and identify a misconception that causes incorrect reasoning.',
+        unit.foundation.join(' '),
+        [],
+        'Conceptual understanding',
+      ],
+      [
+        'Define ' + unit.terms[0][0] + ' and distinguish it from a closely related concept.',
+        unit.terms[0][1] + ' ' + unit.distinction,
+        [],
+        'Technical terminology',
+      ],
+      [
+        'Predict the output, then trace each relevant step: ' + unit.predictions[0][0],
+        'Expected output: ' + unit.predictions[0][1] + '. ' + unit.predictions[0][2].join(' '),
+        [],
+        'Output prediction',
+      ],
+      [
+        'Implement a focused solution using the topic-specific task "' + task + '". State the invariant and test a boundary case.',
+        'Use the dedicated "' + task + '" task. Explain the invariant and demonstrate correct behavior for normal and boundary inputs.',
+        [],
+        'Implementation',
+      ],
+      [
+        'Debug this example: ' + unit.bugs[0][0],
+        unit.bugs[0][1] + '. ' + unit.bugs[0][2] + ' ' + unit.bugs[0][3],
+        [],
+        'Debugging',
+      ],
+      [
+        'Explain ' + unit.title + ' in an interview. Cover the mechanism, precise terminology and one practical trade-off.',
+        unit.answer60,
+        [],
+        'Interview communication',
+      ],
+    ],
   };
 }
