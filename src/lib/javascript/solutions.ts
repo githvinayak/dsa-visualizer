@@ -2,11 +2,6 @@ import { curriculumSolutions } from './curriculum-answers';
 /** Reference implementations are delivered only when explicitly requested. */
 export const solutions: Record<string, string> = {
   ...curriculumSolutions,
-  'context-create': 'function createContext(kind, bindings, outer = null) {\n  return { kind, bindings, outer };\n}',
-  'context-resolve': 'function resolveBinding(context, name) {\n  for (let c = context; c; c = c.outer) {\n    if (Object.hasOwn(c.bindings, name)) {\n      const binding = c.bindings[name];\n      return binding.initialized ? { status: "value", value: binding.value } : { status: "tdz" };\n    }\n  }\n  return { status: "unresolved" };\n}',
-  'context-counter': 'function makeCounter(start) {\n  let n = start;\n  return () => ++n;\n}',
-  'context-bindings': 'function instantiateBindings(declarations) {\n  const entries = declarations.map(d => {\n    if (d.kind === "var") return [d.name, { initialized: true, value: undefined }];\n    if (d.kind === "function") return [d.name, { initialized: true, value: d.value }];\n    return [d.name, { initialized: false }];\n  });\n  return Object.fromEntries(entries);\n}',
-  'context-trace': 'function traceContexts(events) {\n  const stack = ["global"], snapshots = [];\n  for (const event of events) {\n    if (event.type === "enter") stack.push(event.name);\n    else {\n      if (stack.length === 1) throw new Error("No active function");\n      stack.pop();\n    }\n    snapshots.push([...stack]);\n  }\n  return snapshots;\n}',
   'spread-pick': 'function publicProfile(user) {\n  const { password, ...publicFields } = user;\n  return publicFields;\n}',
   'copy-update': 'function setTheme(state, theme) {\n  return { ...state, settings: { ...state.settings, theme } };\n}',
   'module-cache': 'function createMemoLoader(factory) {\n  const cache = new Map();\n  return key => {\n    if (!cache.has(key)) cache.set(key, factory(key));\n    return cache.get(key);\n  };\n}',
