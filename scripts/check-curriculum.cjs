@@ -73,7 +73,7 @@ async function main() {
     assert.ok(unit.foundation.length && unit.diagram && unit.examples.length > 0, 'lesson ' + i);
     assert.ok(unit.predictions.length > 0 && unit.bugs.length > 0, 'practice ' + i);
     assert.ok(Array.isArray(unit.assignments), 'assignments ' + i);
-    assert.ok(unit.assessment.length > 0, 'assessment ' + i);
+    assert.equal(unit.assessment.length, 6, 'six competency assessments ' + i);\n    assert.deepEqual(unit.assessment.map((item) => item[3]), [\n      'Conceptual understanding', 'Technical terminology', 'Output prediction',\n      'Implementation', 'Debugging', 'Interview communication',\n    ], 'assessment competency coverage ' + i);
     for (const id of unit.assignments) {
       assert.ok(exercises.some((exercise) => exercise.id === id), 'exercise ' + id);
       assert.ok(assignmentDetails[id], 'contract ' + id);
