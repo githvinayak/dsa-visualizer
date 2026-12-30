@@ -37,16 +37,65 @@ const rows: BankRow[] = [
   ['"use strict"; function f(){return this;} console.log(f()===undefined);','true','A plain strict function call has undefined this.','"use strict"; accidental=3;','Declare the variable with let or const.','How do strict and non-strict calls differ?','A plain strict call preserves undefined this; non-strict calls may substitute the global object.','Write a strict function with a local binding.','Use a module or strict directive and declare variables explicitly.','Why do modules catch accidental assignments?','ES modules are strict by default.','Strict mode changes every JavaScript value into an immutable value.'],
 ];
 
-export const topicBank = rows.map(([code, output, reason, bug, correction, comparison, distinction, implementation, approach, scenario, application, misconception], i) => {
+/**
+ * Questions are selected by assessment value, not a fixed per-topic quota.
+ * Every topic keeps prediction, debugging, explanation and transfer questions.
+ * Implementation prompts are omitted where a synthetic implementation would
+ * test a model of the runtime rather than JavaScript itself.
+ */
+const implementationIsMeaningful = new Set([
+  3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27,
+]);
+
+export const topicBank = rows.map(([
+  code, output, reason, bug, correction, comparison, distinction,
+  implementation, approach, scenario, application, misconception,
+], i) => {
   const topic = jsTopics[i];
-  return { topic: topic.title, questions: [
-    { type: 'MCQ', level: 'Beginner', prompt: `Which statement describes ${topic.title}?`, model: topic.explanation, options: i % 2 ? [misconception, topic.explanation] : [topic.explanation, misconception] },
-    { type: 'Predict output', level: 'Intermediate', prompt: code, expected: output, model: `${output} · ${reason}` },
-    { type: 'Find the bug', level: 'Intermediate', prompt: bug, model: correction },
-    { type: 'Explain concept', level: 'Beginner', prompt: topic.question, model: topic.explanation },
-    { type: 'Explain mechanism', level: 'Advanced', prompt: `Trace this mechanism step by step. ${topic.flow}`, model: topic.explanation },
-    { type: 'Write implementation', level: 'Advanced', prompt: implementation, model: approach },
-    { type: 'Compare concepts', level: 'Tricky', prompt: comparison, model: distinction },
-    { type: 'Real-world scenario', level: 'Tricky', prompt: scenario, model: application },
-  ] };
+  const questions = [
+    {
+      type: 'Predict output',
+      level: 'Intermediate',
+      prompt: code,
+      expected: output,
+      model: `${output} · ${reason}`,
+    },
+    {
+      type: 'Find the bug',
+      level: 'Intermediate',
+      prompt: bug,
+      model: correction,
+    },
+    {
+      type: 'Explain concept',
+      level: 'Beginner',
+      prompt: topic.question,
+      model: topic.explanation,
+    },
+    {
+      type: 'Explain mechanism',
+      level: 'Advanced',
+      prompt: `Trace this mechanism step by step. ${topic.flow}`,
+      model: topic.explanation,
+    },
+    ...(implementationIsMeaningful.has(i) ? [{
+      type: 'Write implementation',
+      level: 'Advanced',
+      prompt: implementation,
+      model: approach,
+    }] : []),
+    {
+      type: 'Compare concepts',
+      level: 'Tricky',
+      prompt: comparison,
+      model: distinction,
+    },
+    {
+      type: 'Real-world scenario',
+      level: 'Tricky',
+      prompt: scenario,
+      model: application,
+    },
+  ];
+  return { topic: topic.title, questions };
 });
