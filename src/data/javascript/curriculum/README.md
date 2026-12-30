@@ -1,28 +1,51 @@
-# JavaScript curriculum authoring
+# JavaScript interview curriculum
 
-The roadmap has 28 topics. The first lesson is the execution-context benchmark.
-The remaining lessons combine authored topic packs with the existing copying,
-modules and collections material. The roadmap and PDF export use
-curriculumUnits as their shared source.
+The roadmap contains 28 topics, ordered by interview value rather than by
+language-specification completeness. Priority 1 topics are core screening and
+technical-interview material; Priority 2 topics support common follow-ups;
+Priority 3 topics provide engineering context and should not displace core
+practice.
 
-For each topic, maintain the following material.
+## Learning standard
 
-- Explain the language rules, implementation-dependent behavior and host
-  differences accurately. Label conceptual models and environment-specific
-  examples explicitly.
-- Include at least three beginner, three intermediate, three advanced,
-  two practical and two interview-trap worked examples.
-- Include at least 12 output predictions with explanations, five debugging
-  challenges, five implementation assignments and 15 assessment questions.
-- Progress from foundational understanding through application, reasoning,
-  advanced mechanisms, interview traps and practical implementation.
-- Require predictions and reasoning separately. For implementations, include
-  tests, edge cases, complexity where relevant and trade-offs.
-- Link prerequisites and related topics. Include cross-topic revision and
-  record assumptions, terminology gaps and recurring mistakes.
-- Use distinct scenarios and avoid padding counts with minor renamings.
+Every topic must teach the mechanism accurately and connect it to a question,
+code-reading task, debugging scenario or practical engineering decision.
+Do not add content merely to satisfy a count.
 
-Run `npm run check:curriculum`, `npm run check:js-learning` and
-`npm run typecheck` after changes. Add browser, Node.js, React or Express
-examples where their runtime behavior matters. Module examples use named
-file sections such as `// main.mjs` and `// a.mjs`.
+- Explain only language behavior that is useful for understanding, predicting,
+  implementing or debugging JavaScript. Label browser, Node.js and framework
+  behavior separately from ECMAScript behavior.
+- Worked examples must test the topic's stated mechanism. Remove examples that
+  only happen to use the same syntax.
+- Predictions require both an output and an explanation of the execution steps.
+- Debugging asks learners to identify the symptom, explain the mechanism and
+  propose a correction. Do not force a code implementation for conceptual
+  subjects such as garbage collection or event-loop scheduling.
+- Implementation tasks are optional per topic. Include them only when writing
+  code demonstrates the actual concept; task count is determined by topic
+  value and available meaningful variations, not a fixed quota.
+- Assessments should cover conceptual understanding, terminology, prediction,
+  implementation where appropriate, debugging and clear interview explanation.
+  Completion is not evidence of mastery.
+- Link prerequisites and related topics only where the dependency is real.
+  Use cross-topic scenarios to test transfer, not to pad a topic's task count.
+
+## Priority and scope
+
+Keep Priority 1 topics central: execution context, call stack, hoisting,
+closures, scope, `this`, prototypes, event loop, promises, async/await,
+callbacks and higher-order functions, debounce/throttle, copying,
+call/apply/bind, currying/memoization and error handling.
+
+Priority 2 covers lexical environments, event propagation/delegation,
+collections, iterators/generators, modules and strict mode. Priority 3 covers
+garbage collection and memory-retention diagnosis. Destructuring, spread/rest,
+default parameters, object/array methods, property descriptors, coercion,
+equality, optional chaining and nullish coalescing belong inside relevant
+lessons rather than oversized standalone modules.
+
+## Validation
+
+Run `npm run check:curriculum`, `npm run check:js-learning`,
+`npm run typecheck` and `npm run build`. Add runtime-specific examples only
+when the runtime changes the behavior being taught.
