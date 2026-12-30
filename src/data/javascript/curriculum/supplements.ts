@@ -124,9 +124,11 @@ export function enrichExisting(unit: DeepUnit, index: number, dependencies: numb
     predictions: [...unit.predictions, ...extra.predictions],
     predictionLevels: Array.from({ length: 12 }, (_, i) => i < 3 ? 'Beginner' : i < 7 ? 'Intermediate' : 'Advanced'),
     requireReasoning: true, bugs: [...unit.bugs, ...extra.bugs],
-    assignments: [...unit.assignments, 'lesson-' + index, task,
-      ...(index === 17 ? ['lesson-21'] : index === 23 ? ['lesson-18'] : ['lesson-20']),
-    ].filter((id, i, all) => all.indexOf(id) === i).slice(0, 5),
+    assignments: index === 17
+      ? ['lesson-17', 'copy-update', 'clone']
+      : index === 23
+        ? ['lesson-23', 'module-cache', 'module-cycle']
+        : ['lesson-24', 'counts', 'unique'],
     dependencies, related, environmentExamples: topicAdditions[index]?.environmentExamples,
     assessment: [
       [
