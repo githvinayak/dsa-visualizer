@@ -8,7 +8,11 @@ export type AssessmentCategory =
   | 'Output prediction'
   | 'Implementation'
   | 'Debugging'
-  | 'Interview communication';
+  | 'Interview communication'
+  | 'Recall'
+  | 'Interview'
+  | 'Mechanism'
+  | 'Application';
 
 export interface DeepUnit {
   id: string;
@@ -36,15 +40,8 @@ export interface DeepUnit {
   assessment: [prompt: string, model: string, terms: string[], category?: AssessmentCategory][];
 }
 
-export const assessmentKinds: AssessmentCategory[] = [
-  'Conceptual understanding',
-  'Technical terminology',
-  'Output prediction',
-  'Implementation',
-  'Debugging',
-  'Interview communication',
-];
+export const assessmentKinds: AssessmentCategory[] = ['Recall', 'Interview', 'Mechanism', 'Application'];
 
 export function assessmentKind(index: number): AssessmentCategory {
-  return assessmentKinds[index] ?? 'Interview communication';
+  return assessmentKinds[index < 5 ? 0 : index < 10 ? 1 : index < 13 ? 2 : 3];
 }
