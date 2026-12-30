@@ -75,7 +75,7 @@ async function runModules(code) {
 async function main() {
   check(deepUnits.length, 3, 'extended interview module count');
   check(topicBank.length, jsTopics.length, 'bank coverage');
-  check(deepUnits.map((unit) => unit.title), ['Copying', 'Collections', 'Modules'], 'only extended core-topic workspaces remain');
+  check(deepUnits.map((unit) => unit.title), ['Copying and references', 'Map, Set and weak collections', 'ES Modules and CommonJS'], 'only extended core-topic workspaces remain');
   const interviewSource = fs.readFileSync(require.resolve('../src/components/javascript/interview-bank.tsx'), 'utf8');
   const deepModuleSource = fs.readFileSync(require.resolve('../src/components/javascript/deep-module.tsx'), 'utf8');
   check(interviewSource.includes('interview-draft:'), true, 'interview responses persist as drafts');
