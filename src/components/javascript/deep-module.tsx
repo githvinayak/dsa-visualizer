@@ -10,7 +10,6 @@ import { toggleLearningItem } from '@/lib/javascript/learning-state';
 import { terminologyReview } from '@/lib/javascript/terminology';
 import { ExercisePanel, panelButton as button, panelField as field } from './exercise-panel';
 import { DailyRoutine, LearningControls } from './learning-controls';
-import { ContextSimulator } from './context-simulator';
 import { contextNotes } from '@/data/javascript/deep/context-notes';
 import { TopicPdfButton } from './topic-pdf-button';
 import { DiagramWalkthrough } from './diagram-walkthrough';
@@ -64,7 +63,6 @@ function Foundation({ unit }: { unit: DeepUnit }) {
     <h4 className="text-xl font-bold">Execution diagram</h4>
     <DiagramWalkthrough key={unit.id} diagram={unit.diagram} />
     {(unit.id === 'topic-14' || unit.id === 'topic-15') && <EventFlowLab />}
-    {unit.id === 'execution-context' && <ContextSimulator />}
     {unit.id === 'execution-context' && <section className="space-y-2">
       <h4 className="text-xl font-bold">Execution environments in detail</h4>
       {contextNotes.map((note) => <details key={note.title} className="border-2 border-ink bg-paper p-3">
