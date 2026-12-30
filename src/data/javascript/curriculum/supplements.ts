@@ -122,7 +122,7 @@ export function enrichExisting(unit: DeepUnit, index: number, dependencies: numb
   return { ...unit, foundation: [...unit.foundation, ...(topicAdditions[index]?.foundation ?? [])],
     examples: [...unit.examples, ...(topicAdditions[index]?.examples ?? [])],
     predictions: [...unit.predictions, ...extra.predictions],
-    predictionLevels: Array.from({ length: 12 }, (_, i) => i < 3 ? 'Beginner' : i < 7 ? 'Intermediate' : 'Advanced'),
+    predictionLevels: unit.predictions.map((_, i) => i < 3 ? 'Beginner' : i < 7 ? 'Intermediate' : 'Advanced'),
     requireReasoning: true, bugs: [...unit.bugs, ...extra.bugs],
     assignments: index === 17
       ? ['lesson-17', 'copy-update', 'clone']
