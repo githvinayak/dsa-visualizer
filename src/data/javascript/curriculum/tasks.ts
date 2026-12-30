@@ -15,14 +15,13 @@ export const topicTasks: Task[] = [
   [18, 'Invoke with a receiver', 'function invokeWith(fn, receiver, args)', 'Invoke fn with the supplied receiver and array-like argument list, returning its result.', ['Receiver is used', 'Arguments retain order', 'Empty arguments work'], 'Use apply.'],
   [19, 'Curry a binary function', 'function curryTwo(fn)', 'Return a function called with the first argument that returns a function accepting the second.', ['Addition works', 'Argument order is preserved', 'A partial can be reused'], 'Return one arrow from another.'],
   [20, 'Memoize one argument', 'function memoOne(fn)', 'Return a wrapper caching results by a single Map key, including undefined results.', ['Repeated keys reuse the result', 'Distinct keys compute separately', 'Undefined is cached'], 'Use Map.has before invoking fn.'],
-  [23, 'Cache a module factory', 'function createLoader(factory)', 'Return load(key) that evaluates factory once per key and retains even undefined exports.', ['Repeated loads reuse results', 'Different keys are independent', 'Undefined is cached'], 'Use a Map and test presence.'],
   [24, 'Count frequencies', 'function frequencies(values)', 'Return a Map from each value to its count, preserving first-seen order.', ['Repeated values accumulate', 'Empty input yields an empty Map', 'Object identity is respected'], 'Increment the prior count for each value.'],
   [25, 'Create a range iterator', 'function range(start, end)', 'Return an iterable iterator yielding integers from start inclusive to end exclusive.', ['Increasing ranges yield values', 'Empty ranges yield nothing', 'Each iterator is independent'], 'Use a generator function.'],
   [26, 'Propagate and handle errors', 'async function settleOrRecover(operation, fallback)', 'Await an operation and return its fulfilled value. If it rejects, return fallback(error). Do not swallow errors thrown by fallback.', ['Fulfilled values pass through unchanged', 'Rejected operations call fallback with the original error', 'A fallback error is propagated'], 'Use try/catch around await and return the fallback result from catch.'],
   [27, 'Observe strict this binding', 'function strictReceiver()', 'Return the value of this from a plain function call made inside strict mode. The result must be undefined, not the global object.', ['A plain strict call returns undefined', 'The function contains its own strict directive', 'Calling it as an object method is not the same call form'], 'Put \'use strict\' at the start of the function body, then call it without a receiver.']
 ];
 
-const implementationTopics = new Set([3, 6, 7, 8, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27]);
+const implementationTopics = new Set([3, 6, 7, 8, 10, 11, 12, 13, 16, 17, 18, 19, 20, 24, 25, 26, 27]);
 
 // Runtime simulators and synthetic event/GC models are deliberately not exposed as coding tasks.
 export const curriculumExercises: JsExercise[] = topicTasks.filter(([index]) => implementationTopics.has(index)).map(([index, title, signature, task, checks, hint]) => ({
