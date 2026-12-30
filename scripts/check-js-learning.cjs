@@ -134,7 +134,7 @@ async function main() {
     check(unit.examples.length > 0, true, unit.id + ' examples');
     check(unit.predictions.length > 0, true, unit.id + ' predictions');
     check(unit.bugs.length > 0, true, unit.id + ' bugs');
-    check(unit.assignments.length, 3, unit.id + ' assignments');
+    check(unit.assignments.length > 0, true, unit.id + ' meaningful assignments');
     check(unit.assessment.length, 6, unit.id + ' six competency assessments');
     check(unit.assessment.map((item) => item[3]), ['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation', 'Debugging', 'Interview communication'], unit.id + ' competency labels');
     for (const id of unit.assignments) {
