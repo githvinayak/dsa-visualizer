@@ -93,8 +93,8 @@ export const executionContext: DeepUnit = {
       'Implementation',
     ],
     [
-      'Diagnose this context bug: function makeCounter(start) { let n = start; return ++n; }',
-      'The returned value cannot be called. The function returns a number instead of a closure. Return a function that increments the captured n.',
+      'Diagnose this lexical-lookup bug: const x = 1; function read() { return x; } function caller() { const x = 2; return read(); }',
+      'The result is 1, not 2. Identifier lookup follows the environment where read was defined, not the caller’s local bindings. Pass the value as an argument or define read inside the intended scope.',
       [],
       'Debugging',
     ],
