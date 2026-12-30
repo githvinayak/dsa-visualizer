@@ -11,6 +11,7 @@ require.extensions['.ts'] = (module, filename) => module._compile(ts.transpileMo
 
 const { deepUnits } = require('../src/data/javascript/deep/index.ts');
 const { assignmentDetails } = require('../src/data/javascript/deep/assignment-details.ts');
+const { exercises } = require('../src/data/javascript/exercises.ts');
 const { exerciseChecks } = require('../src/lib/javascript/exercise-checks.ts');
 const { solutions } = require('../src/lib/javascript/solutions.ts');
 const { topicBank } = require('../src/data/javascript/topic-bank.ts');
@@ -137,7 +138,7 @@ async function main() {
     check(unit.assessment.length, 6, unit.id + ' six competency assessments');
     check(unit.assessment.map((item) => item[3]), ['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation', 'Debugging', 'Interview communication'], unit.id + ' competency labels');
     for (const id of unit.assignments) {
-      assert.ok(assignmentDetails[id] && solutions[id] && (exerciseChecks[id] || id === 'modules'), id + ' missing assignment data');
+      assert.ok(assignmentDetails[id] && solutions[id] && (exerciseChecks[id] || exercises.find((exercise) => exercise.id === id)?.manual), id + ' missing assignment data');
       checks++;
     }
     for (const [code, output] of unit.predictions) {
