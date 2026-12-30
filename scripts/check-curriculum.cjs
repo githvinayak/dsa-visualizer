@@ -80,6 +80,41 @@ async function main() {
     }
     for (const link of [...unit.dependencies, ...unit.related]) assert.ok(link >= 0 && link < 28 && link !== i, 'link ' + i + ':' + link);
   }
+
+  // Assignment relevance is part of correctness: a valid exercise ID alone is not enough.
+  const requiredAssignmentSets = {
+    1: ['context-trace', 'lesson-8', 'lesson-9', 'lesson-3'],
+    2: ['context-bindings', 'context-resolve', 'lesson-4', 'lesson-5'],
+    3: ['context-counter', 'lesson-5', 'store', 'lesson-20'],
+    4: ['context-resolve', 'context-bindings', 'lesson-5', 'lesson-3'],
+    5: ['context-resolve', 'lesson-4', 'lesson-5', 'context-counter'],
+    6: ['lesson-6', 'lesson-18', 'debounce', 'throttle'],
+    7: ['lesson-17', 'store', 'lesson-24', 'module-cache'],
+    8: ['lesson-9', 'lesson-10', 'lesson-11', 'lesson-8'],
+    9: ['lesson-10', 'lesson-11', 'lesson-8', 'lesson-9'],
+    10: ['lesson-11', 'lesson-8', 'retry', 'lesson-10'],
+    11: ['lesson-8', 'lesson-11', 'lesson-10', 'retry'],
+    12: ['lesson-13', 'lesson-12', 'debounce', 'throttle'],
+    13: ['lesson-12', 'compose', 'curry', 'lesson-13'],
+    14: ['lesson-15', 'lesson-14', 'lesson-12', 'lesson-16'],
+    15: ['lesson-14', 'lesson-15', 'lesson-16', 'debounce'],
+    16: ['debounce', 'throttle', 'lesson-16', 'retry'],
+    18: ['lesson-6', 'lesson-18', 'debounce', 'throttle'],
+    19: ['curry', 'sum', 'compose', 'lesson-13'],
+    20: ['ttl', 'module-cache', 'lesson-22', 'lesson-20'],
+    21: ['lesson-22', 'store', 'clone', 'lesson-24'],
+    22: ['ttl', 'lesson-22', 'store', 'clone'],
+    25: ['flatten', 'lesson-24', 'lesson-12', 'lesson-9'],
+    26: ['retry', 'lesson-10', 'lesson-11', 'lesson-27'],
+    27: ['lesson-26', 'lesson-18', 'lesson-6', 'lesson-2'],
+  };
+  for (const [topic, linked] of Object.entries(requiredAssignmentSets)) {
+    const unit = curriculumUnits[Number(topic)];
+    assert.deepEqual(unit.assignments.slice(1), linked, 'topic relevance ' + topic);
+    assert.equal(new Set(unit.assignments).size, 5, 'duplicate assignments ' + topic);
+  }
+  assert.match(exercises.find((exercise) => exercise.id === 'lesson-27').task, /strict mode/i);
+
   const failures = [];
   for (const [i, unit] of curriculumUnits.entries()) {
     if (i === 0) continue;
