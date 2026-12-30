@@ -90,7 +90,7 @@ async function main() {
     5: ['context-resolve', 'lesson-4', 'lesson-5', 'context-counter'],
     6: ['lesson-6', 'lesson-18', 'debounce', 'throttle'],
     7: ['lesson-17', 'store', 'lesson-24', 'module-cache'],
-    8: ['lesson-9', 'lesson-10', 'lesson-11', 'lesson-8'],
+    8: ['lesson-9', 'lesson-10', 'lesson-11', 'retry'],
     9: ['lesson-10', 'lesson-11', 'lesson-8', 'lesson-9'],
     10: ['lesson-11', 'lesson-8', 'retry', 'lesson-10'],
     11: ['lesson-8', 'lesson-11', 'lesson-10', 'retry'],
@@ -144,7 +144,7 @@ async function main() {
   }
   for (const [id, checks] of Object.entries(curriculumChecks)) {
     for (const check of checks) {
-      try { assert.equal(vm.runInNewContext(curriculumSolutions[id] + '\n(' + check + ')', {}, { timeout: 1000 }), true); }
+      try { assert.equal(await vm.runInNewContext(curriculumSolutions[id] + '\n(' + check + ')', {}, { timeout: 1000 }), true); }
       catch (error) { failures.push(id + ': ' + check + ': ' + error.message); }
     }
   }
