@@ -151,8 +151,7 @@ async function main() {
   await assert.rejects(() => asyncTasks([async () => { throw Error('failed'); }]), /failed/);
   const outcomes = vm.runInNewContext(curriculumSolutions['lesson-10'] + '\noutcomes');
   assert.equal((await outcomes([Promise.resolve(1), Promise.reject('x')])).map((x) => x.status).join(), 'fulfilled,rejected');
-  const together = vm.runInNewContext(curriculumSolutions['lesson-11'] + '
-loadTogether');
+  const together = vm.runInNewContext(curriculumSolutions['lesson-11'] + '\nloadTogether');
   assert.equal((await together([async () => 1, async () => 2])).join(), '1,2');
   await assert.rejects(() => together([async () => { throw Error('failed'); }]), /failed/);
   assert.deepEqual(failures, []);
