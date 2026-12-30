@@ -46,7 +46,6 @@ export const executionContext: DeepUnit = {
   predictionLevels: ['Beginner','Beginner','Beginner','Intermediate','Intermediate','Intermediate','Intermediate','Advanced','Advanced','Advanced','Advanced','Advanced'],
   requireReasoning: true,
   reasoningTerms: [['activation','return'],['var','undefined'],['binding','initialize'],['call','return'],['lexical','outer'],['binding','separate'],['receiver','this'],['uninitialized','referenceerror'],['frame','return'],['shared','binding'],['strict','undefined'],['closure','binding']],
-  bugAssignments: ['context-create','context-resolve','context-counter','context-bindings','context-trace'],
   predictions: [
     ['function f(n){return n+1;} console.log(f(2));', '3', ['Create the f activation with n = 2.', 'Evaluate n + 1 and return 3.']],
     ['function f(){var x; console.log(x); x=2;} f();', 'undefined', ['Initialize the var binding to undefined.', 'Read x before assigning 2.']],
