@@ -49,8 +49,8 @@ const answers: Record<number, [string, string[]]> = {
     ['[...range(1,4)].join()==="1,2,3"','[...range(3,3)].length===0','(()=>{const a=range(0,2),b=range(0,2);return a.next().value===0&&b.next().value===0})()']],
   26: ['function parseNumber(text){if(!text.trim())return {ok:false};const value=Number(text);return Number.isFinite(value)?{ok:true,value}:{ok:false}}',
     ['parseNumber(" 2 ").value===2','parseNumber(" ").ok===false','parseNumber("Infinity").ok===false&&parseNumber("abc").ok===false']],
-  27: ['function updateCount(state,amount){if(!Number.isFinite(amount))throw TypeError();return {...state,count:state.count+amount}}',
-    ['(()=>{const a={count:2};const b=updateCount(a,3);return b!==a&&b.count===5&&a.count===2})()','updateCount({count:1},0).count===1','(()=>{try{updateCount({count:1},"2");return false}catch{return true}})()']]
+  27: ['function strictReceiver(){"use strict";return this}',
+    ['strictReceiver()===undefined','(()=>{const receiver={strictReceiver};return receiver.strictReceiver()===receiver})()','(()=>{const fn=strictReceiver;return fn()===undefined})()']]
 };
 
 export const curriculumSolutions: Record<string, string> = Object.fromEntries(
