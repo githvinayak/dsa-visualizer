@@ -68,7 +68,7 @@ export function JavaScriptLab() {
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <article className="brutal-border bg-card p-4 shadow-brutal"><h2 className="text-2xl font-bold">Topic 1 · Execution Context</h2>
-          <p className="my-2">Start the benchmark lesson, context simulator and guided exercises.</p>
+          <p className="my-2">Start with the execution-context mechanism, real JavaScript traces and interview-focused debugging.</p>
           <button className={button} onClick={() => openTopic(0)}>Open Topic 1</button>
         </article>
         <article className="brutal-border bg-yellow p-4 text-[#171717] shadow-brutal"><h2 className="text-2xl font-bold">Current module</h2>
