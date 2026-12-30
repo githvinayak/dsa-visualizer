@@ -43,7 +43,7 @@ const linkedTasks: Record<number, string[]> = {
   19: ['curry', 'sum', 'compose', 'lesson-13'],
   20: ['ttl', 'module-cache', 'lesson-22', 'lesson-20'],
   21: ['lesson-22', 'store', 'clone', 'lesson-24'],
-  22: ['ttl', 'lesson-22', 'store', 'clone'],
+  22: ['lesson-21', 'lesson-22', 'store', 'clone'],
   25: ['flatten', 'lesson-24', 'lesson-12', 'lesson-9'],
   26: ['retry', 'lesson-10', 'lesson-11', 'lesson-27'],
   27: ['lesson-26', 'lesson-18', 'lesson-6', 'lesson-2'],
