@@ -211,9 +211,10 @@ export function Assessment({ unit }: { unit: DeepUnit }) {
   const { updateJsLearning } = useProgress();
   const missing = terms.filter((term) => !answer.toLowerCase().includes(term.toLowerCase()));
   const cautions = terminologyReview(answer);
-  const rubric = ['Technical correctness', 'Conceptual depth', 'Terminology', 'Clarity', 'Mechanism'];
+  const rubric = ['Accurate mechanism', 'Precise terminology', 'Correct edge cases', 'Evidence from a worked example', 'Clear trade-offs'];
   return <div className="space-y-3">
     <h4 className="text-xl font-bold">{category ?? assessmentKind(index)} · {index + 1} / {unit.assessment.length}</h4>
+    <p className="text-sm text-ink-soft">Write your answer before opening the model. The checklist is a self-review aid; it does not grade your answer or award mastery.</p>
     <p className="font-bold">{prompt}</p>
     <textarea className={field} placeholder="Explain the mechanism in your own words" value={answer} onChange={(e) => { setAnswer(e.target.value); setSubmitted(false); }} />
     <button className={button} disabled={!answer.trim()} onClick={() => {
@@ -224,10 +225,10 @@ export function Assessment({ unit }: { unit: DeepUnit }) {
       <p><strong>Model explanation</strong> · {model}</p>
       {cautions.map((c) => <p key={c} className="text-sm"><strong>Terminology check</strong> · {c}</p>)}
       <p className="text-sm">{terms.length ? `Terminology review · ${terms.length - missing.length}/${terms.length} cues found.` : 'Compare your mechanism with the model.'} {missing.length > 0 && `Review: ${missing.join(', ')}.`} This text check cannot establish correctness.</p>
-      <p className="font-bold">Rate your explanation against the model</p>
+      <p className="font-bold">Self-review against the model</p>
       {rubric.map((r) => <label key={r} className="flex gap-2"><input type="checkbox" checked={ratings.includes(r)} onChange={() => setRatings(ratings.includes(r) ? ratings.filter((v) => v !== r) : [...ratings, r])} />{r}</label>)}
       <p className="text-sm">Follow-up · Explain {terms[0] ?? 'the mechanism'} using a new example and describe what changes at runtime.</p>
-      <button className={button} onClick={() => recordReview(`${unit.title} · ${prompt}`, updateJsLearning)}>Mark for revision</button>
+      <button className={button} onClick={() => recordReview(`${unit.title} · ${prompt}`, updateJsLearning)}>Add this gap to revision</button>
     </div>}
     <button className={button} disabled={!submitted || index === unit.assessment.length - 1} onClick={() => { setIndex(index + 1); setAnswer(''); setSubmitted(false); setRatings([]); }}>Next question</button>
   </div>;
