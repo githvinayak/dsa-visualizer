@@ -26,7 +26,7 @@ const topicAssignments: Record<number, string[]> = {
   0: [],
   1: [],
   2: [],
-  3: ['lesson-3', 'context-counter'],
+  3: ['lesson-3'],
   4: [],
   5: [],
   6: ['lesson-6', 'lesson-18'],
