@@ -74,15 +74,13 @@ export const topicAdditions: Record<number, Addition> = {
       ['Truthiness', 'console.log(Boolean([]),Boolean({}),Boolean(""),Boolean(0));', 'true true false false', 'Empty arrays and objects are truthy; empty strings and zero are falsy.'],
       ['Numeric conversion', 'console.log(Number(""),Number("  "),Number("12px"),Number.isFinite(Number("12px")));', '0 0 NaN false', 'Number converts blank strings to zero and rejects partially numeric text with NaN.']
     ],
+    environmentExamples: [
+      ['Express response boundary', 'Express', 'app.get("/items", async (req, res, next) => {\n  try { res.json(await listItems()); }\n  catch (error) { next(error); }\n});', 'Forward a failed asynchronous operation to the application’s error handler.']
+    ],
   },
   23: {
     environmentExamples: [
       ['Load on demand', 'Browser or Node.js module', 'async function formatReport(data) {\n  const { format } = await import(\"./formatter.js\");\n  return format(data);\n}', 'Dynamic import returns a promise for a module namespace. The host resolves the module specifier.']
-    ],
-  },
-  26: {
-    environmentExamples: [
-      ['Express response boundary', 'Express', 'app.get(\"/items\", async (req, res, next) => {\n  try { res.json(await listItems()); }\n  catch (error) { next(error); }\n});', 'Forward a failed asynchronous operation to the application’s error handler.']
     ],
   },
 };
