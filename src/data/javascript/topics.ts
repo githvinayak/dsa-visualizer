@@ -5,6 +5,8 @@ export interface JsTopic {
   example: string;
   term: string;
   question: string;
+  priority: 1 | 2 | 3;
+  interviewFocus: string;
 }
 
 const rows: [string, string, string, string, string, string][] = [
@@ -38,6 +40,37 @@ const rows: [string, string, string, string, string, string][] = [
   ['Strict Mode', 'Strict mode changes some language semantics and turns certain mistakes into errors. ES modules and class bodies are strict automatically.', 'Strict code → enforce stricter binding and operation rules', '"use strict";\nfunction receiver() { return this; }\nreceiver();', 'Strict mode — a restricted mode of JavaScript execution.', 'How does strict mode affect this in a plain function call?'],
 ];
 
-export const jsTopics: JsTopic[] = rows.map(([title, explanation, flow, example, term, question]) => ({
-  title, explanation, flow, example, term, question,
+const topicPriority: Record<number, { priority: 1 | 2 | 3; interviewFocus: string }> = {
+  0: { priority: 1, interviewFocus: 'Explain how bindings and execution environments are established and used.' },
+  1: { priority: 1, interviewFocus: 'Trace calls, returns, recursion and stack unwinding.' },
+  2: { priority: 1, interviewFocus: 'Explain declaration instantiation, initialization and the temporal dead zone.' },
+  3: { priority: 1, interviewFocus: 'Explain retained lexical bindings and implement closure-based state.' },
+  4: { priority: 1, interviewFocus: 'Resolve identifiers through lexical scope, shadowing and scope boundaries.' },
+  5: { priority: 2, interviewFocus: 'Connect environment records, identifier resolution and closures.' },
+  6: { priority: 1, interviewFocus: 'Determine this from call-site semantics, arrows, bind and construction.' },
+  7: { priority: 1, interviewFocus: 'Trace property lookup, prototype chains and inheritance.' },
+  8: { priority: 1, interviewFocus: 'Predict host scheduling, task boundaries and microtask checkpoints.' },
+  9: { priority: 2, interviewFocus: 'Distinguish microtask ordering and host-specific scheduling.' },
+  10: { priority: 1, interviewFocus: 'Trace promise states, chaining, combinators and rejection propagation.' },
+  11: { priority: 1, interviewFocus: 'Explain suspension, resumption, concurrency and async error flow.' },
+  12: { priority: 2, interviewFocus: 'Distinguish callback contracts and synchronous versus asynchronous invocation.' },
+  13: { priority: 2, interviewFocus: 'Implement and compose reusable higher-order operations.' },
+  14: { priority: 2, interviewFocus: 'Implement delegation for dynamic DOM descendants and nested targets.' },
+  15: { priority: 2, interviewFocus: 'Trace event phases and distinguish propagation from default cancellation.' },
+  16: { priority: 1, interviewFocus: 'Implement debounce and throttle with explicit leading/trailing semantics.' },
+  17: { priority: 1, interviewFocus: 'Reason about identity, shallow copies, graph cloning and mutation.' },
+  18: { priority: 1, interviewFocus: 'Explain and implement explicit receiver binding and partial arguments.' },
+  19: { priority: 1, interviewFocus: 'Implement currying and distinguish it from partial application.' },
+  20: { priority: 1, interviewFocus: 'Design cache keys, invalidation and bounded memoization.' },
+  21: { priority: 3, interviewFocus: 'Explain reachability and diagnose retention; do not implement a production GC.' },
+  22: { priority: 3, interviewFocus: 'Diagnose leaks from listeners, closures, caches and retained references.' },
+  23: { priority: 2, interviewFocus: 'Compare ESM and CommonJS loading, live bindings, caching and cycles.' },
+  24: { priority: 2, interviewFocus: 'Choose Map, Set and weak collections for concrete data requirements.' },
+  25: { priority: 2, interviewFocus: 'Explain iteration protocols and implement focused iterator/generator examples.' },
+  26: { priority: 1, interviewFocus: 'Trace thrown errors and promise rejections across sync and async boundaries.' },
+  27: { priority: 2, interviewFocus: 'Recognize strict-mode semantics and their practical debugging impact.' },
+};
+
+export const jsTopics: JsTopic[] = rows.map(([title, explanation, flow, example, term, question], index) => ({
+  title, explanation, flow, example, term, question, ...topicPriority[index],
 }));

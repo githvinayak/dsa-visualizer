@@ -25,6 +25,41 @@ bun scripts/check-data.ts   # algorithm, test and trace integrity checks
 bun scripts/check-debug.ts  # JavaScript debugger integration checks
 ```
 
+## JavaScript interview preparation
+
+Open `/javascript` for the JavaScript interview-preparation workspace. It is
+separate from the DSA problem catalogue and follows a 28-topic roadmap grouped
+by interview priority:
+
+- **Priority 1:** runtime and language mechanisms commonly tested in screening
+  and technical interviews.
+- **Priority 2:** supporting JavaScript, browser and Node.js topics used in
+  follow-up questions and practical debugging.
+- **Priority 3:** memory and runtime engineering context; useful for diagnosing
+  real systems, but not a substitute for core interview practice.
+
+Each topic is organized around a concept foundation, worked examples, output
+prediction, debugging, meaningful implementation work where code demonstrates
+the actual concept, and a six-competency interview assessment. Conceptual
+runtime mechanisms are not turned into fake coding simulators. Destructuring
+and spread/rest are integrated into the lessons where they matter instead of
+being treated as oversized standalone topics.
+
+The interview bank includes prediction, debugging, explanation, comparison,
+implementation and scenario questions. Free-text and code answers are saved as
+drafts; they are not falsely reported as automatically graded. Competency
+checklists are learner self-reviews, not mastery scores. Topic completion is a
+study-status indicator only.
+
+Validate the curriculum and learning flows with:
+
+```bash
+npm run check:curriculum
+npm run check:js-learning
+npm run typecheck
+npm run build
+```
+
 ## Google sign-in setup
 
 Copy `.env.example` to `.env`. Generate `AUTH_SECRET` with

@@ -23,6 +23,7 @@ const statusLabels: Record<Status, string> = { 'not-started': 'Not started', 'in
 export function JavaScriptLab() {
   const [tab, setTab] = useState<Tab>('Overview');
   const [topic, setTopic] = useState(0);
+  const [priorityFilter, setPriorityFilter] = useState<'all' | 1 | 2 | 3>(1);
   const [deepUnit, setDeepUnit] = useState(0);
   const { state, syncStatus } = useProgress();
   const learning = state.jsLearning ?? { statuses: {}, drafts: {}, revision: '', missed: [] };
@@ -30,6 +31,14 @@ export function JavaScriptLab() {
   const completed = jsTopics.filter((_, i) => status(i) === 'completed').length;
   const active = jsTopics.filter((_, i) => status(i) === 'in-progress').length;
   const next = jsTopics.findIndex((_, i) => status(i) !== 'completed');
+  const competencyLabels = ['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation', 'Debugging', 'Interview communication'];
+  const skillReviews = state.jsLearning?.skills ?? {};
+  const competencyEvidence = competencyLabels.map((label) => ({
+    label,
+    count: Object.values(skillReviews).filter((items) => items.includes(label)).length,
+  }));
+  const savedDraftCount = Object.values(state.jsLearning?.drafts ?? {}).filter((draft) => draft.trim().length > 0).length;
+  const revisionCount = state.jsLearning?.missed.length ?? 0;
   function openTopic(i: number) { setTopic(i); setTab('Roadmap'); }
   function revisit(id: string) {
     if (id.startsWith('topic:')) { openTopic(Number(id.slice(6))); return; }
@@ -39,7 +48,7 @@ export function JavaScriptLab() {
   function exportProgress() {
     const payload = {
       topics: jsTopics.map((t, i) => ({ title: t.title, status: status(i) })),
-      revision: learning.revision, missed: learning.missed, skills: state.jsLearning?.skills ?? {}, weak: state.jsLearning?.weak ?? {}, routine: state.jsLearning?.routine ?? {},
+      revision: learning.revision, missed: learning.missed, drafts: state.jsLearning?.drafts ?? {}, skills: state.jsLearning?.skills ?? {}, weak: state.jsLearning?.weak ?? {}, routine: state.jsLearning?.routine ?? {},
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = 'javascript-learning-progress.json'; a.click();
@@ -65,13 +74,29 @@ export function JavaScriptLab() {
         <div className="mt-2 h-4 border-2 border-ink bg-paper"><div className="h-full bg-mint" style={{ width: `${completed / jsTopics.length * 100}%` }} /></div>
         <p className="mt-2 text-sm text-ink-soft">Only your manual status selections affect this percentage.</p>
       </div>
+      <section className="brutal-border space-y-3 bg-card p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xl font-bold">Interview-readiness evidence</h2>
+          <span className="text-xs text-ink-soft">Self-review counts · not mastery scores</span>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {competencyEvidence.map(({ label, count }) => <div key={label} className="border-2 border-ink p-3">
+            <p className="text-sm">{label}</p><strong className="text-2xl">{count}</strong><span className="ml-1 text-xs text-ink-soft">topic reviews</span>
+          </div>)}
+        </div>
+        <div className="flex flex-wrap gap-5 text-sm">
+          <span>Saved drafts · <strong>{savedDraftCount}</strong></span>
+          <span>Revision items · <strong>{revisionCount}</strong></span>
+        </div>
+        <p className="text-xs text-ink-soft">A checked item records your own review. It does not verify an answer. Use the coding lab and independent examples to establish evidence.</p>
+      </section>
       <div className="grid gap-4 lg:grid-cols-2">
         <article className="brutal-border bg-card p-4 shadow-brutal"><h2 className="text-2xl font-bold">Topic 1 · Execution Context</h2>
-          <p className="my-2">Start the benchmark lesson, context simulator and guided exercises.</p>
+          <p className="my-2">Start with the execution-context mechanism, real JavaScript traces and interview-focused debugging.</p>
           <button className={button} onClick={() => openTopic(0)}>Open Topic 1</button>
         </article>
-        <article className="brutal-border bg-yellow p-4 text-[#171717] shadow-brutal"><h2 className="text-2xl font-bold">Current module</h2>
-          <p className="my-2">Destructuring → Spread/Rest → Copying → Map/Set → Modules</p>
+        <article className="brutal-border bg-yellow p-4 text-[#171717] shadow-brutal"><h2 className="text-2xl font-bold">Extended interview practice</h2>
+          <p className="my-2">Copying and references → Collections → ES Modules and CommonJS</p>
           <button className={button} onClick={() => setTab('Current module')}>Open lessons</button>
         </article>
         <article className="brutal-border bg-card p-4 shadow-brutal"><h2 className="text-2xl font-bold">Next roadmap topic</h2>
@@ -84,25 +109,28 @@ export function JavaScriptLab() {
       <button className={button} onClick={exportProgress}>Export progress</button>
     </section>}
     {tab === 'Roadmap' && <section className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
-      <div className="space-y-1">{jsTopics.map((t, i) => <button key={t.title} onClick={() => setTopic(i)}
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-1" aria-label="Filter topics by interview priority">
+          {([['all', 'All'], [1, 'Core'], [2, 'Supporting'], [3, 'Context']] as const).map(([value, label]) =>
+            <button key={value} className={`${button} ${priorityFilter === value ? 'bg-yellow' : ''}`} onClick={() => setPriorityFilter(value)}>{label}</button>)}
+        </div>
+        <p className="font-mono text-[10px] text-ink-soft">{jsTopics.filter((t) => priorityFilter === 'all' || t.priority === priorityFilter).length} topics shown</p>
+        <div className="space-y-1">{jsTopics.map((t, i) => ({ t, i })).filter(({ t }) => priorityFilter === 'all' || t.priority === priorityFilter).map(({ t, i }) => <button key={t.title} onClick={() => setTopic(i)}
         className={`flex w-full items-center justify-between gap-2 border-2 border-ink px-3 py-2 text-left ${topic === i ? 'bg-yellow text-[#171717]' : 'bg-card'}`}>
-        <span className="font-bold">{i + 1}. {t.title}</span><span className="font-mono text-[10px]">{statusLabels[status(i)]}</span>
+        <span className="min-w-0"><span className="block font-bold">{i + 1}. {t.title}</span><span className="font-mono text-[10px] text-ink-soft">Priority {t.priority} · {t.priority === 1 ? 'Core interview' : t.priority === 2 ? 'Supporting' : 'Engineering context'}</span></span><span className="shrink-0 font-mono text-[10px]">{statusLabels[status(i)]}</span>
       </button>)}</div>
+      </div>
       <article className="brutal-border space-y-4 self-start bg-card p-5 shadow-brutal">
-        <p className="font-mono text-xs uppercase">Topic {topic + 1} / 28</p>
+        <p className="font-mono text-xs uppercase">Topic {topic + 1} / 28 · Priority {jsTopics[topic].priority} · {jsTopics[topic].priority === 1 ? 'Core interview' : jsTopics[topic].priority === 2 ? 'Supporting' : 'Engineering context'}</p>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 className="text-3xl font-bold">{jsTopics[topic].title}</h2>
+          <div><h2 className="text-3xl font-bold">{jsTopics[topic].title}</h2><p className="mt-1 max-w-2xl text-sm text-ink-soft">{jsTopics[topic].interviewFocus}</p></div>
           <TopicPdfButton unit={curriculumUnits[topic]} />
         </div>
         <TopicConnections index={topic} open={setTopic} />
         <UnitWorkspace key={topic} unit={curriculumUnits[topic]} showDownload={false} />
-        {topic === 17 && <div className="flex flex-wrap gap-2">
-          {[['Destructuring practice', 0], ['Spread and rest practice', 1]] .map(([label, index]) =>
-            <button key={label} className={button} onClick={() => { setDeepUnit(Number(index)); setTab('Current module'); }}>{label}</button>)}
-        </div>}
         {[17, 23, 24].includes(topic) && <button className={button} onClick={() => {
-          setDeepUnit(topic === 17 ? 2 : topic === 23 ? 4 : 3); setTab('Current module');
-        }}>Open related study material</button>}
+          setDeepUnit(topic === 17 ? 0 : topic === 23 ? 2 : 1); setTab('Current module');
+        }}>Open extended practice</button>}
         <TopicStatus index={topic} />
         <LearningControls id={`topic:${topic}`} />
       </article>
@@ -173,21 +201,19 @@ function Revision({ exportProgress, revisit }: { exportProgress: () => void; rev
   const { state, updateJsLearning } = useProgress();
   const [stuck, setStuck] = useState('');
   const [different, setDifferent] = useState('');
-  const [fact, setFact] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [unit, setUnit] = useState(0);
   const learning = state.jsLearning ?? { statuses: {}, drafts: {}, revision: '', missed: [] };
   return <section className="space-y-4">
-    <h2 className="text-2xl font-bold">Revision and numbers sheet</h2>
+    <h2 className="text-2xl font-bold">Revision workspace</h2>
     <div className="brutal-border space-y-3 bg-card p-4">
       <h3 className="text-xl font-bold">Session review</h3>
       <input className={field} placeholder="Where did you get stuck?" value={stuck} onChange={(e) => setStuck(e.target.value)} />
       <input className={field} placeholder="What would you do differently?" value={different} onChange={(e) => setDifferent(e.target.value)} />
-      <input className={field} placeholder="One useful number, benchmark or technical fact" value={fact} onChange={(e) => setFact(e.target.value)} />
-      <button className={button} disabled={!stuck && !different && !fact} onClick={() => {
-        const entry = `\n${new Date().toLocaleDateString()}\nStuck: ${stuck}\nNext time: ${different}\nFact: ${fact}\n`;
+      <button className={button} disabled={!stuck && !different} onClick={() => {
+        const entry = `\n${new Date().toLocaleDateString()}\nStuck: ${stuck}\nNext time: ${different}\n`;
         updateJsLearning((current) => ({ ...current, revision: (current.revision + entry).slice(-20000) }));
-        setStuck(''); setDifferent(''); setFact('');
+        setStuck(''); setDifferent('');
       }}>Add session review</button>
       <label className="block font-bold">Editable revision notes
         <textarea className={`${field} mt-2 min-h-[200px]`} placeholder="Definitions, pitfalls, tricky outputs, implementation patterns and terminology" value={learning.revision}

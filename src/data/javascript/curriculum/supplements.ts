@@ -2,18 +2,7 @@ import type { DeepUnit } from '../deep/types';
 
 type Addition = { foundation?: string[]; examples?: DeepUnit['examples']; environmentExamples?: DeepUnit['environmentExamples'] };
 export const topicAdditions: Record<number, Addition> = {
-  4: {
-    foundation: [
-      'Primitive values include undefined, null, booleans, numbers, bigints, strings and symbols. Objects and functions have identity. Assignment copies the value, including an object reference.',
-      'ToBoolean treats false, zero, negative zero, 0n, NaN, empty strings, null and undefined as falsy. Ordinary objects are truthy. Loose equality applies coercion rules; strict equality does not coerce operands.',
-      'A binding’s scope and a value’s type are separate concerns. Object.is differs from strict equality for NaN and signed zero. Browser document.all has a legacy falsy exception.'
-    ],
-    examples: [
-      ['Coercion', 'console.log(0==false,0===false);', 'true false', 'Loose equality converts the operands; strict equality preserves their types.'],
-      ['Falsy values', 'console.log(Boolean([]),Boolean(\"\"),Boolean(0));', 'true false false', 'An empty array is an object and is truthy.'],
-      ['Identity', 'console.log({}==={},Object.is(NaN,NaN),NaN===NaN);', 'false true false', 'Object identity and numeric equality have different rules.']
-    ],
-  },
+  4: {},
   7: {
     foundation: ['Optional chaining short-circuits on null or undefined. Nullish coalescing supplies a fallback only for nullish values. Logical assignment evaluates the right side only when its condition requires assignment.'],
     examples: [
@@ -66,14 +55,32 @@ export const topicAdditions: Record<number, Addition> = {
       ['Process a stream', 'Node.js', 'import { createReadStream } from \"node:fs\";\nlet bytes = 0;\nfor await (const chunk of createReadStream(\"input.txt\")) {\n  bytes += chunk.length;\n}\nconsole.log(bytes);', 'The async iterator consumes Buffer chunks incrementally. Stream errors reject the iteration and the stream is closed on exit.']
     ],
   },
-  23: {
-    environmentExamples: [
-      ['Load on demand', 'Browser or Node.js module', 'async function formatReport(data) {\n  const { format } = await import(\"./formatter.js\");\n  return format(data);\n}', 'Dynamic import returns a promise for a module namespace. The host resolves the module specifier.']
+  24: {
+    foundation: [
+      'Map and Set compare keys and values using SameValueZero. NaN matches NaN, and positive and negative zero are treated as equal. This differs from strict equality for NaN and from Object.is for signed zero.',
+      'Object keys are compared by identity, not by structural contents. Two separately created objects with the same properties are distinct keys. Choose a stable primitive key when value-based identity is required.'
+    ],
+    examples: [
+      ['Collection equality', 'console.log(NaN===NaN,Object.is(NaN,NaN),new Set([NaN,NaN]).size);', 'false true 1', 'Set uses SameValueZero, so the two NaN values collapse to one entry.'],
+      ['Object identity', 'const a={id:1},b={id:1};const m=new Map([[a,"A"]]);console.log(m.get(b),m.get(a));', 'undefined A', 'Map keys compare object identity, not object contents.']
     ],
   },
   26: {
+    foundation: [
+      'JavaScript conditions apply ToBoolean coercion. Zero, negative zero, 0n, NaN, empty strings, null and undefined are falsy; ordinary objects, including empty arrays and objects, are truthy.',
+      'Numeric conversion is a separate operation. Number("") and Number(" ") produce zero, while Number("12px") produces NaN. Validate the input format before conversion when blank or partially numeric values are invalid.'
+    ],
+    examples: [
+      ['Truthiness', 'console.log(Boolean([]),Boolean({}),Boolean(""),Boolean(0));', 'true true false false', 'Empty arrays and objects are truthy; empty strings and zero are falsy.'],
+      ['Numeric conversion', 'console.log(Number(""),Number("  "),Number("12px"),Number.isFinite(Number("12px")));', '0 0 NaN false', 'Number converts blank strings to zero and rejects partially numeric text with NaN.']
+    ],
     environmentExamples: [
-      ['Express response boundary', 'Express', 'app.get(\"/items\", async (req, res, next) => {\n  try { res.json(await listItems()); }\n  catch (error) { next(error); }\n});', 'Forward a failed asynchronous operation to the application’s error handler.']
+      ['Express response boundary', 'Express', 'app.get("/items", async (req, res, next) => {\n  try { res.json(await listItems()); }\n  catch (error) { next(error); }\n});', 'Forward a failed asynchronous operation to the application’s error handler.']
+    ],
+  },
+  23: {
+    environmentExamples: [
+      ['Load on demand', 'Browser or Node.js module', 'async function formatReport(data) {\n  const { format } = await import(\"./formatter.js\");\n  return format(data);\n}', 'Dynamic import returns a promise for a module namespace. The host resolves the module specifier.']
     ],
   },
 };
@@ -122,11 +129,51 @@ export function enrichExisting(unit: DeepUnit, index: number, dependencies: numb
   return { ...unit, foundation: [...unit.foundation, ...(topicAdditions[index]?.foundation ?? [])],
     examples: [...unit.examples, ...(topicAdditions[index]?.examples ?? [])],
     predictions: [...unit.predictions, ...extra.predictions],
-    predictionLevels: Array.from({ length: 12 }, (_, i) => i < 3 ? 'Beginner' : i < 7 ? 'Intermediate' : 'Advanced'),
+    predictionLevels: unit.predictions.map((_, i) => i < 3 ? 'Beginner' : i < 7 ? 'Intermediate' : 'Advanced'),
     requireReasoning: true, bugs: [...unit.bugs, ...extra.bugs],
-    assignments: [...unit.assignments, 'lesson-' + index, task,
-      ...(index === 17 ? ['lesson-21'] : index === 23 ? ['lesson-18'] : ['lesson-20']),
-    ].filter((id, i, all) => all.indexOf(id) === i).slice(0, 5),
+    assignments: index === 17
+      ? ['lesson-17', 'copy-update', 'clone']
+      : index === 23
+        ? ['module-cache-observe', 'module-cycle-observe']
+        : ['lesson-24', 'counts', 'unique'],
     dependencies, related, environmentExamples: topicAdditions[index]?.environmentExamples,
+    assessment: [
+      [
+        'Explain the central mechanism of ' + unit.title + ' and identify a misconception that causes incorrect reasoning.',
+        unit.foundation.join(' '),
+        [],
+        'Conceptual understanding',
+      ],
+      [
+        'Define ' + unit.terms[0][0] + ' and distinguish it from a closely related concept.',
+        unit.terms[0][1] + ' ' + unit.distinction,
+        [],
+        'Technical terminology',
+      ],
+      [
+        'Predict the output, then trace each relevant step: ' + unit.predictions[0][0],
+        'Expected output: ' + unit.predictions[0][1] + '. ' + unit.predictions[0][2].join(' '),
+        [],
+        'Output prediction',
+      ],
+      [
+        'Implement a focused solution using the topic-specific task "' + task + '". State the invariant and test a boundary case.',
+        'Use the dedicated "' + task + '" task. Explain the invariant and demonstrate correct behavior for normal and boundary inputs.',
+        [],
+        'Implementation',
+      ],
+      [
+        'Debug this example: ' + unit.bugs[0][0],
+        unit.bugs[0][1] + '. ' + unit.bugs[0][2] + ' ' + unit.bugs[0][3],
+        [],
+        'Debugging',
+      ],
+      [
+        'Explain ' + unit.title + ' in an interview. Cover the mechanism, precise terminology and one practical trade-off.',
+        unit.answer60,
+        [],
+        'Interview communication',
+      ],
+    ],
   };
 }

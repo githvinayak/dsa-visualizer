@@ -70,16 +70,43 @@ async function main() {
   assert.equal(curriculumUnits.length, 28);
   assert.equal(new Set(specs.map((s) => s.index)).size, 24);
   for (const [i, unit] of curriculumUnits.entries()) {
-    assert.ok(unit.foundation.length && unit.diagram && unit.examples.length >= 13, 'lesson ' + i);
-    assert.ok(unit.predictions.length >= 12 && unit.bugs.length >= 5, 'practice ' + i);
-    assert.equal(unit.assignments.length, 5, 'assignments ' + i);
-    assert.equal(unit.assessment.length, 15, 'assessment ' + i);
+    assert.ok(unit.foundation.length && unit.diagram && unit.examples.length > 0, 'lesson ' + i);
+    assert.ok(unit.predictions.length > 0 && unit.bugs.length > 0, 'practice ' + i);
+    assert.ok(Array.isArray(unit.assignments), 'assignments ' + i);
+    assert.equal(unit.assessment.length, 6, 'six competency assessments ' + i);
+    assert.deepEqual(unit.assessment.map((item) => item[3]), [
+      'Conceptual understanding', 'Technical terminology', 'Output prediction',
+      'Implementation', 'Debugging', 'Interview communication',
+    ], 'assessment competency coverage ' + i);
     for (const id of unit.assignments) {
       assert.ok(exercises.some((exercise) => exercise.id === id), 'exercise ' + id);
       assert.ok(assignmentDetails[id], 'contract ' + id);
     }
     for (const link of [...unit.dependencies, ...unit.related]) assert.ok(link >= 0 && link < 28 && link !== i, 'link ' + i + ':' + link);
   }
+
+  // A topic may intentionally have no implementation task when code would
+  // simulate a runtime mechanism rather than teach JavaScript itself.
+  const expectedAssignments = {
+    0: [], 1: [], 2: [], 3: ['lesson-3'],
+    4: [], 5: [], 6: ['lesson-6', 'lesson-18'], 7: ['lesson-7'],
+    8: [], 9: [], 10: ['lesson-10', 'lesson-11'],
+    11: ['lesson-11', 'lesson-8'], 12: ['lesson-12'],
+    13: ['lesson-13', 'compose'], 14: ['event-delegate'], 15: ['event-propagation'],
+    16: ['lesson-16', 'debounce', 'throttle'],
+    17: ['lesson-17', 'copy-update', 'clone'],
+    18: ['lesson-18', 'lesson-6'], 19: ['lesson-19', 'curry'],
+    20: ['lesson-20', 'ttl'], 21: [], 22: [],
+    23: ['module-cache-observe', 'module-cycle-observe'],
+    24: ['lesson-24', 'counts', 'unique'], 25: ['lesson-25'],
+    26: ['lesson-26', 'retry'], 27: ['lesson-27'],
+  };
+  for (const [topic, expected] of Object.entries(expectedAssignments)) {
+    assert.deepEqual(curriculumUnits[Number(topic)].assignments, expected, 'topic relevance ' + topic);
+  }
+  for (const unit of curriculumUnits) assert.equal(new Set(unit.assignments).size, unit.assignments.length, 'duplicate assignments ' + unit.id);
+  assert.match(exercises.find((exercise) => exercise.id === 'lesson-27').task, /strict mode/i);
+
   const failures = [];
   for (const [i, unit] of curriculumUnits.entries()) {
     if (i === 0) continue;
@@ -109,7 +136,7 @@ async function main() {
   }
   for (const [id, checks] of Object.entries(curriculumChecks)) {
     for (const check of checks) {
-      try { assert.equal(vm.runInNewContext(curriculumSolutions[id] + '\n(' + check + ')', {}, { timeout: 1000 }), true); }
+      try { assert.equal(await vm.runInNewContext(curriculumSolutions[id] + '\n(' + check + ')', {}, { timeout: 1000 }), true); }
       catch (error) { failures.push(id + ': ' + check + ': ' + error.message); }
     }
   }

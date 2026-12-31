@@ -11,6 +11,7 @@ require.extensions['.ts'] = (module, filename) => module._compile(ts.transpileMo
 
 const { deepUnits } = require('../src/data/javascript/deep/index.ts');
 const { assignmentDetails } = require('../src/data/javascript/deep/assignment-details.ts');
+const { exercises } = require('../src/data/javascript/exercises.ts');
 const { exerciseChecks } = require('../src/lib/javascript/exercise-checks.ts');
 const { solutions } = require('../src/lib/javascript/solutions.ts');
 const { topicBank } = require('../src/data/javascript/topic-bank.ts');
@@ -20,7 +21,6 @@ const { timingTrace, matchesPrediction } = require('../src/lib/javascript/timing
 const { emptyLearning, setLearningStatus, toggleLearningItem } = require('../src/lib/javascript/learning-state.ts');
 const { executionContext } = require('../src/data/javascript/deep/execution-context.ts');
 const { contextNotes } = require('../src/data/javascript/deep/context-notes.ts');
-const { contextTrace, lookupContext } = require('../src/lib/javascript/context-simulation.ts');
 let checks = 0;
 function check(actual, expected, label) { assert.deepEqual(actual, expected, label); checks++; }
 
@@ -73,42 +73,51 @@ async function runModules(code) {
 }
 
 async function main() {
-  check(deepUnits.length, 5, 'subject count');
+  check(deepUnits.length, 3, 'extended interview module count');
   check(topicBank.length, jsTopics.length, 'bank coverage');
-  check(executionContext.examples.length, 13, 'context worked examples');
-  check(executionContext.predictions.length, 12, 'context predictions');
-  check(executionContext.bugs.length, 5, 'context debugging tasks');
-  check(executionContext.assignments.length, 5, 'context assignments');
-  check(executionContext.assessment.length, 15, 'context assessments');
-  check(executionContext.predictionLevels.filter((level) => level === 'Beginner').length, 3, 'beginner predictions');
-  check(executionContext.predictionLevels.filter((level) => level === 'Intermediate').length, 4, 'intermediate predictions');
-  check(executionContext.predictionLevels.filter((level) => level === 'Advanced').length, 5, 'advanced predictions');
+  check(deepUnits.map((unit) => unit.title), ['Copying and references', 'Map, Set and weak collections', 'ES Modules and CommonJS'], 'only extended core-topic workspaces remain');
+  const interviewSource = fs.readFileSync(require.resolve('../src/components/javascript/interview-bank.tsx'), 'utf8');
+  const deepModuleSource = fs.readFileSync(require.resolve('../src/components/javascript/deep-module.tsx'), 'utf8');
+  check(interviewSource.includes('interview-draft:'), true, 'interview responses persist as drafts');
+  check(interviewSource.includes('not an executed or automatically tested solution'), true, 'implementation responses are not falsely graded');
+  check(interviewSource.includes('interview-review:'), true, 'question-specific self-review keys');
+  check(deepModuleSource.includes('assessment-answer:'), true, 'assessment answers persist as drafts');
+  check(deepModuleSource.includes('prediction-answer:'), true, 'prediction answers persist as drafts');
+  check(deepModuleSource.includes('debug-notes:'), true, 'debugging notes persist as drafts');
+  check(deepModuleSource.includes('ContextSimulator'), false, 'no synthetic execution-context simulator in lesson UI');
+  check(topicBank.every((bank) => bank.questions.some((question) => question.type === 'Predict output') && bank.questions.some((question) => question.type === 'Find the bug')), true, 'every topic has prediction and debugging practice');
+  check(topicBank.every((bank) => bank.questions.some((question) => question.type === 'Write implementation') || [0,1,2,4,5,8,9,21,22].includes(jsTopics.findIndex((topic) => topic.title === bank.topic))), true, 'implementation is optional only for conceptual topics');
+  check(jsTopics.every((topic) => [1, 2, 3].includes(topic.priority) && topic.interviewFocus.length > 20), true, 'every topic has an interview priority and objective');
+  check(jsTopics.filter((topic) => topic.priority === 1).length, 16, 'core interview topic count');
+  check(jsTopics.filter((topic) => topic.priority === 2).length, 10, 'supporting topic count');
+  check(jsTopics.filter((topic) => topic.priority === 3).length, 2, 'engineering context topic count');
+  check(executionContext.examples.length > 0, true, 'context worked examples');
+  check(executionContext.predictions.length > 0, true, 'context predictions');
+  check(executionContext.bugs.length > 0, true, 'context debugging tasks');
+  check(executionContext.assignments.length, 0, 'no synthetic context implementation task');
+  check(executionContext.assessment.length, 6, 'six context competency assessments');
+  check(executionContext.predictionLevels.length, executionContext.predictions.length, 'every prediction has a level');
+  check(executionContext.predictionLevels.every((level) => ['Beginner', 'Intermediate', 'Advanced'].includes(level)), true, 'valid prediction levels');
   for (const [kind, code, output] of executionContext.examples) check(runScript(code), output, 'context example ' + kind);
   for (const [code, output] of executionContext.predictions) check(runScript(code), output, 'context prediction ' + code);
   for (const id of executionContext.assignments) {
     assert.ok(assignmentDetails[id] && solutions[id] && exerciseChecks[id], id + ' missing context assignment');
     checks++;
   }
-  check(executionContext.bugAssignments, executionContext.assignments, 'context debug checks linked');
-  const nested = contextTrace('nested', 4);
-  const inner = nested.find((s) => s.action.startsWith('Read x locally'));
-  check(inner.stack.length, 3, 'nested context stack');
-  check(lookupContext(inner, 'n'), ['inner #2: not found', 'outer #1: 4'], 'lexical lookup');
-  const recursive = contextTrace('recursive', 4);
-  check(Math.max(...recursive.map((s) => s.stack.length)), 5, 'recursive frames');
-  check(recursive[recursive.length - 1].stack, [0], 'recursive unwind');
-  const closure = contextTrace('closure', 2).find((s) => s.action.startsWith('Update n'));
-  check(lookupContext(closure, 'n'), ['counter #2: not found', 'makeCounter #1: 3'], 'retained closure');
-  const bindings = contextTrace('bindings').find((s) => s.action.startsWith('Declaration instantiation'));
-  check(lookupContext(bindings, 'x'), ['inspect #1: uninitialized (TDZ)'], 'lexical TDZ');
   for (const note of contextNotes.filter((n) => n.code && !n.code.includes('example.cjs'))) {
     check(runScript(note.code), note.output, 'context note ' + note.title);
   }
   for (let i = 0; i < topicBank.length; i++) {
     const bank = topicBank[i];
     check(bank.topic, jsTopics[i].title, 'bank topic order');
-    check(bank.questions.length, 8, 'bank question types');
-    const prediction = bank.questions[1];
+    check(bank.questions.length > 0, true, 'non-empty topic-specific question set');
+    check(bank.questions.some((question) => question.type === 'MCQ'), false, 'no explanation-only MCQ');
+    if (bank.topic === 'Execution Context' || bank.topic === 'Call Stack' || bank.topic === 'Hoisting' || bank.topic === 'Event Loop' || bank.topic === 'Microtasks and Macrotasks' || bank.topic === 'Garbage Collection' || bank.topic === 'Memory Management') {
+      check(bank.questions.some((question) => question.type === 'Write implementation'), false, bank.topic + ' has no artificial runtime implementation');
+    }
+    const prediction = bank.questions.find((question) => question.type === 'Predict output');
+    assert.ok(prediction, bank.topic + ' missing output prediction');
+    checks++;
     const lines = [];
     if (i === 23) {
       check(await runModules(prediction.prompt), prediction.model.split(' · ')[0], bank.topic + ' prediction');
@@ -122,13 +131,14 @@ async function main() {
     }
   }
   for (const unit of deepUnits) {
-    check(unit.examples.length, 5, unit.id + ' examples');
-    check(unit.predictions.length, 8, unit.id + ' predictions');
-    check(unit.bugs.length, 3, unit.id + ' bugs');
-    check(unit.assignments.length, 3, unit.id + ' assignments');
-    check(unit.assessment.length, 15, unit.id + ' assessment');
+    check(unit.examples.length > 0, true, unit.id + ' examples');
+    check(unit.predictions.length > 0, true, unit.id + ' predictions');
+    check(unit.bugs.length > 0, true, unit.id + ' bugs');
+    check(unit.assignments.length > 0, true, unit.id + ' meaningful assignments');
+    check(unit.assessment.length, 6, unit.id + ' six competency assessments');
+    check(unit.assessment.map((item) => item[3]), ['Conceptual understanding', 'Technical terminology', 'Output prediction', 'Implementation', 'Debugging', 'Interview communication'], unit.id + ' competency labels');
     for (const id of unit.assignments) {
-      assert.ok(assignmentDetails[id] && solutions[id] && (exerciseChecks[id] || id === 'modules'), id + ' missing assignment data');
+      assert.ok(assignmentDetails[id] && solutions[id] && (exerciseChecks[id] || exercises.find((exercise) => exercise.id === id)?.manual), id + ' missing assignment data');
       checks++;
     }
     for (const [code, output] of unit.predictions) {
@@ -141,7 +151,8 @@ async function main() {
     if (!solutions[id]) continue;
     // The module adapter is plain JavaScript; actual imports are checked above.
     for (const expression of expressions) {
-      check(runScript(solutions[id] + '\nconsole.log(' + expression + ');'), 'true', id + ' reference');
+      const result = vm.runInNewContext(solutions[id] + '\n(' + expression + ')', { structuredClone, queueMicrotask }, { timeout: 1000 });
+      check(await result, true, id + ' reference');
     }
   }
   check(await runModules(solutions.modules), '5\nHello, Ada', 'module reference');

@@ -2,6 +2,18 @@ export type Example = [kind: string, code: string, output: string, explanation: 
 export type PredictionCase = [code: string, output: string, steps: string[]];
 export type BugCase = [code: string, symptom: string, mechanism: string, correction: string];
 export type Term = [term: string, definition: string];
+export type AssessmentCategory =
+  | 'Conceptual understanding'
+  | 'Technical terminology'
+  | 'Output prediction'
+  | 'Implementation'
+  | 'Debugging'
+  | 'Interview communication'
+  | 'Recall'
+  | 'Interview'
+  | 'Mechanism'
+  | 'Application';
+
 export interface DeepUnit {
   id: string;
   title: string;
@@ -24,11 +36,12 @@ export interface DeepUnit {
   predictions: PredictionCase[];
   bugs: BugCase[];
   assignments: string[];
-  /** Five recall, five interview, three mechanism and two application prompts, in that order. */
-  assessment: [prompt: string, model: string, terms: string[]][];
+  /** Distinct prompts for the six interview-readiness competencies. */
+  assessment: [prompt: string, model: string, terms: string[], category?: AssessmentCategory][];
 }
 
-export const assessmentKinds = ['Recall', 'Interview', 'Mechanism', 'Application'] as const;
-export function assessmentKind(index: number) {
+export const assessmentKinds: AssessmentCategory[] = ['Recall', 'Interview', 'Mechanism', 'Application'];
+
+export function assessmentKind(index: number): AssessmentCategory {
   return assessmentKinds[index < 5 ? 0 : index < 10 ? 1 : index < 13 ? 2 : 3];
 }
