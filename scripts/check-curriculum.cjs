@@ -88,7 +88,7 @@ async function main() {
   // A topic may intentionally have no implementation task when code would
   // simulate a runtime mechanism rather than teach JavaScript itself.
   const expectedAssignments = {
-    0: [], 1: [], 2: [], 3: ['lesson-3', 'context-counter'],
+    0: [], 1: [], 2: [], 3: ['lesson-3'],
     4: [], 5: [], 6: ['lesson-6', 'lesson-18'], 7: ['lesson-7'],
     8: [], 9: [], 10: ['lesson-10', 'lesson-11'],
     11: ['lesson-11', 'lesson-8'], 12: ['lesson-12'],
