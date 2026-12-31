@@ -39,7 +39,7 @@ export function InterviewBank({ initialTopic = 0 }: { initialTopic?: number }) {
   const isImplementation = question.type === 'Write implementation';
   const cautions = terminologyReview(answer);
   const rubric = rubricByType[question.type] ?? rubricByType['Explain concept'];
-  const predictionCorrect = isPrediction && 'expected' in question && matchesPrediction(prediction, question.expected);
+  const predictionCorrect = isPrediction && 'expected' in question && typeof question.expected === 'string' && matchesPrediction(prediction, question.expected);
 
   function saveDraft(kind: 'answer' | 'code' | 'prediction', value: string) {
     updateJsLearning((current) => ({
